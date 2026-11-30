@@ -277,6 +277,15 @@ input:focus-visible{outline:3px solid var(--pala);outline-offset:2px}
 @keyframes kilau{0%,70%{left:-60%}100%{left:130%}}
 @keyframes denyut{50%{box-shadow:0 0 0 3px var(--buih),0 0 4px rgba(232,85,61,.4)}}
 @keyframes muncul{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+/* di PC (mouse + keyboard) tombol sentuh disembunyikan */
+html.pc .kemudi,html.pc #dayung,html.pc #stik,html.pc #lariJ,html.pc .dtombol button:not(.dsprint){display:none!important}
+html.pc #sprint{pointer-events:none} html.pc #sprint b::after{content:" (W)"}
+html.pc #aksiJ::after{content:"  ·  E";opacity:.7}
+#petunjukPC{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));flex-direction:column;align-items:flex-start;display:none;flex-wrap:wrap;gap:6px;max-width:220px;pointer-events:none}
+html.pc #petunjukPC:not([hidden]){display:flex}
+#petunjukPC span{background:var(--kaca);border:1px solid var(--garis);border-radius:10px;padding:4px 9px;font-size:12px;color:var(--redup)}
+#petunjukPC kbd{font:800 11px/1 var(--isi);color:var(--buih);background:rgba(246,251,247,.14);border-radius:5px;padding:2px 5px;margin-right:4px}
+html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 
 /* ---------- HP pendek dan layar mendatar ---------- */
@@ -350,6 +359,7 @@ input:focus-visible{outline:3px solid var(--pala);outline-offset:2px}
   <div id="stik" hidden aria-label="Stik jalan"><div id="stikBola"></div></div>
   <button id="lariJ" hidden aria-label="Lari">Lari</button>
   <canvas id="petaMini" width="232" height="232" hidden></canvas>
+  <div id="petunjukPC" hidden></div>
   <div id="kisah" class="kotak" hidden><small>Tempat bersejarah</small><b id="kisahJudul"></b><p id="kisahTeks"></p></div>
   <div id="hitung" hidden></div>
   <div id="kabar" role="status" hidden></div>
@@ -455,7 +465,8 @@ input:focus-visible{outline:3px solid var(--pala);outline-offset:2px}
         <div class="alatPeta"><button id="petaPlus" aria-label="Perbesar peta">+</button><button id="petaMinus" aria-label="Perkecil peta">&minus;</button><button id="petaPusat" aria-label="Ke posisi perahu"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></button></div>
         <button id="pilihJ" hidden></button>
       </div>
-      <p class="fakta">Geser peta dengan jari, cubit atau tekan + untuk memperbesar. Ketuk titik tempat lalu tekan tombolnya untuk berlayar ke sana. Titik kuning: sudah disinggahi. Titik hijau: pemain online.</p>
+      <p class="fakta hanyaPC">Seret peta dengan mouse atau gulir roda/touchpad untuk menggeser. Ctrl + gulir atau tombol + dan &minus; untuk memperbesar. Klik titik tempat lalu klik tombolnya untuk berlayar ke sana.</p>
+      <p class="fakta hanyaHP">Geser peta dengan jari, cubit atau tekan + untuk memperbesar. Ketuk titik tempat lalu tekan tombolnya untuk berlayar ke sana. Titik kuning: sudah disinggahi. Titik hijau: pemain online.</p>
       <div id="tujuanJ"></div>
       <button id="tutupPeta" class="utama"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Kembali berlayar</button>
     </div>
@@ -780,7 +791,11 @@ var POLA = {
   daun:'float g = derau(p*2.8); float g2 = derau(p*9.0); kali = vec3(0.66 + 0.52*g)*(0.9 + 0.2*mix(0.5,g2,dekatV));'+
        'kali *= mix(vec3(0.88,0.94,0.9), vec3(1.15,1.12,0.84), clamp(nW.y*0.5+0.5,0.0,1.0)*g); rpH = g + g2*0.5*dekatV; rpK = 1.0;',
   hutan:'float g = fbm(p*0.45); float g2 = derau(p*2.2); kali = vec3(0.58 + 0.62*g)*(0.85 + 0.3*g2);'+
-       'kali *= mix(vec3(1.0), vec3(1.2,1.1,0.75), smoothstep(0.6,0.85,g)); rpH = g*1.5 + g2*0.5; rpK = 1.8;',
+       'kali *= mix(vec3(1.0), vec3(1.2,1.1,0.75), smoothstep(0.6,0.85,g)); rpH = g*1.5 + g2*0.5; rpK = 1.8;'+
+       'if(dekatV > 0.0){ float d1 = derau(p*6.5 + 1.3), d2 = derau(p*17.0 + 4.1), d3 = derau(vec3(p.x*40.0, p.y*4.0, p.z*9.0));'+
+       ' float tnh = smoothstep(0.58, 0.78, derau(p*0.9 + 7.0)*0.7 + d1*0.3);'+
+       ' vec3 dtl = vec3(0.84 + 0.22*d1 + 0.12*d2) * mix(vec3(1.0), vec3(1.12, 0.86, 0.62), tnh*0.75) * (0.94 + 0.12*d3);'+
+       ' kali *= mix(vec3(1.0), dtl, dekatV); rpH += (d1*0.5 + d2*0.35 + d3*0.15)*dekatV*1.4; }',
   salju:'float f = derau(p*1.1); kali = vec3(0.93 + 0.07*f);'+
        'tambah = vec3(0.7)*step(0.993, hash3(floor(p*26.0) + floor(cameraPosition.z*0.4)))*dekatV*smoothstep(0.3,0.8,nW.y); rpH = f*0.5 + derau(p*0.25); rpK = 0.5;',
   es:'vec3 Vw = normalize(cameraPosition - p); float rim = pow(1.0 - abs(dot(nW,Vw)), 2.5); float retak = smoothstep(0.9, 1.0, abs(sin(derau(p*1.6)*14.0)));'+
@@ -2907,8 +2922,31 @@ function gambar(i, dtHias){
 }
 
 var lalu = performance.now()/1000, tDunia = 0, kameraUji = null;
+/* PC = tidak ada layar sentuh dan penunjuk halus (mouse/touchpad). Sentuhan pertama mengembalikan tombol HP. */
+var PC = false;
+(function(){
+  try{ PC = !('ontouchstart' in window) && !(navigator.maxTouchPoints > 0) && matchMedia('(pointer:fine)').matches; }catch(e){ PC = false; }
+  if(location.hash === '#uji' && /pc=1/.test(location.search)) PC = true;
+  document.documentElement.classList.toggle('pc', PC);
+  window.addEventListener('pointerdown', function(e){ if(e.pointerType === 'touch' && PC){ PC = false; document.documentElement.classList.remove('pc'); } }, true);
+})();
+var petunjukLama = '';
+function aturPetunjukPC(){
+  var el = $('petunjukPC'); if(!el) return;
+  var isi = '';
+  if(PC && layarKini === 'main'){
+    function k(t, a){ return '<span><kbd>' + t + '</kbd>' + a + '</span>'; }
+    if(dunia && dunia.jelajah && J){
+      if(J.kaki) isi = k('W A S D', 'jalan') + k('Shift', 'lari') + k('E', 'aksi') + k('Seret mouse', 'putar kamera') + k('Roda', 'jarak kamera');
+      else isi = k('Spasi', 'dayung') + k('A D', 'belok') + k('W', 'sprint') + k('E', 'turun ke darat') + k('Seret mouse', 'putar kamera');
+    } else if(mode === 'duo') isi = k('A D S W', 'pemain 1') + k('Panah', 'pemain 2');
+    else isi = k('Spasi', 'dayung') + k('A D', 'belok') + k('W', 'sprint');
+  }
+  if(isi !== petunjukLama){ petunjukLama = isi; el.innerHTML = isi; el.hidden = !isi; }
+}
 function bingkai(){
   requestAnimationFrame(bingkai);
+  aturPetunjukPC();
   var kini = performance.now()/1000, dt = Math.min(0.1, kini - lalu), dtHias = 0; lalu = kini;
   if(mode !== 'rehat'){
     tDunia += dt; dtHias = dt;
@@ -3377,12 +3415,33 @@ function aturUbin(px, pz){
 var RUMPUT_UK = 64, RUMPUT_UNI = {waktu:{value:0}, batas:{value:80}};
 function geoRumput(){
   var pos = [], nor = [], col = [], idx = [], n = 0, rng = benih(4242);
-  for(var b=0;b<5;b++){
-    var a = b/5*Math.PI*2 + rng()*0.6, r = 0.1 + rng()*0.3, cx = Math.cos(a)*r, cz = Math.sin(a)*r, arah = a + Math.PI/2 + (rng()-0.5)*0.8;
-    var lx = Math.cos(arah)*0.05, lz = Math.sin(arah)*0.05, t = 0.75 + rng()*0.5, cd = 0.12 + rng()*0.22, ox = Math.cos(a)*cd, oz = Math.sin(a)*cd;
-    [[cx-lx,0,cz-lz,0.32],[cx+lx,0,cz+lz,0.32],[cx-lx*0.65+ox*0.35,t*0.55,cz-lz*0.65+oz*0.35,0.8],[cx+lx*0.65+ox*0.35,t*0.55,cz+lz*0.65+oz*0.35,0.8],[cx+ox,t,cz+oz,1.3]].forEach(function(q){
-      pos.push(q[0],q[1],q[2]); nor.push(ox*0.6, 1, oz*0.6); col.push(q[3], q[3], q[3]); });
-    idx.push(n,n+1,n+2, n+1,n+3,n+2, n+2,n+3,n+4); n += 5;
+  var nHelai = GRAFIK === 'tinggi' ? 9 : GRAFIK === 'hemat' ? 7 : 5, seg = GRAFIK === 'tinggi' ? 4 : GRAFIK === 'hemat' ? 3 : 2;
+  for(var b=0;b<nHelai;b++){
+    var a = b/nHelai*Math.PI*2 + rng()*0.7, r = 0.04 + rng()*0.3, cx = Math.cos(a)*r, cz = Math.sin(a)*r;
+    var arah = a + Math.PI/2 + (rng()-0.5)*1.0, lebar = (b % 4 === 0 ? 0.075 : 0.04) + rng()*0.025;
+    var lx = Math.cos(arah)*lebar, lz = Math.sin(arah)*lebar, t = 0.55 + rng()*0.75, lengkung = 0.15 + rng()*0.45;
+    var ox = Math.cos(a), oz = Math.sin(a), puntir = (rng()-0.5)*0.8;
+    var gelap = 0.3 + rng()*0.1, ujungR = 1.08 + rng()*0.2, kuning = rng() < 0.2 ? 0.22 : 0.05;
+    for(var i=0;i<=seg;i++){
+      var u = i/seg, y = t*(u - lengkung*0.35*u*u), maju = lengkung*t*u*u, w = (1 - Math.pow(u, 1.6))*(1 - 0.15*u);
+      var ca = Math.cos(puntir*u), sa = Math.sin(puntir*u), wx = (lx*ca - lz*sa)*w, wz = (lx*sa + lz*ca)*w;
+      var px = cx + ox*maju, pz = cz + oz*maju, terang = gelap + (ujungR - gelap)*Math.pow(u, 0.8);
+      var cr = terang*(1 + kuning*u), cg = terang*(1 + kuning*0.7*u), cb = terang*(1 - kuning*1.6*u);
+      if(i < seg){ pos.push(px - wx, y, pz - wz, px + wx, y, pz + wz); nor.push(ox*0.5, 1, oz*0.5, ox*0.5, 1, oz*0.5); col.push(cr, cg, cb, cr, cg, cb); }
+      else { pos.push(px, y, pz); nor.push(ox*0.5, 1, oz*0.5); col.push(cr, cg, cb); }
+    }
+    for(var j=0;j<seg-1;j++){ var q = n + j*2; idx.push(q, q+1, q+2, q+1, q+3, q+2); }
+    var ak = n + (seg-1)*2; idx.push(ak, ak+1, ak+2);
+    n += seg*2 + 1;
+  }
+  /* satu dua tangkai biji di rumpun yang tinggi */
+  if(GRAFIK !== 'ringan') for(var m=0;m<2;m++){
+    var ta = rng()*Math.PI*2, tr = rng()*0.15, tx = Math.cos(ta)*tr, tz = Math.sin(ta)*tr, tt = 1.1 + rng()*0.4, tl = 0.012;
+    var tc = 0.9;
+    pos.push(tx - tl, 0, tz, tx + tl, 0, tz, tx + 0.08, tt, tz + 0.02); nor.push(0,1,0, 0,1,0, 0,1,0); col.push(0.5,0.55,0.4, 0.5,0.55,0.4, tc*1.35, tc*1.2, tc*0.7);
+    idx.push(n, n+1, n+2); n += 3;
+    for(var bj=0;bj<5;bj++){ var by = tt - 0.04 - bj*0.05, bx = tx + 0.08*(by/tt);
+      pos.push(bx - 0.025, by - 0.03, tz, bx + 0.025, by - 0.03, tz, bx, by + 0.03, tz + 0.02); nor.push(0,1,0, 0,1,0, 0,1,0); col.push(1.3,1.15,0.6, 1.3,1.15,0.6, 1.45,1.3,0.7); idx.push(n, n+1, n+2); n += 3; }
   }
   var g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -3439,7 +3498,7 @@ function buatPetakRumput(ix, iz){
   if(!petakAdaPulau(x0, z0, RUMPUT_UK)) return kp;
   var n = nodeUntuk(x0 + RUMPUT_UK/2, z0 + RUMPUT_UK/2); if(!n) return null;
   kp.node = n.k;
-  var rng = rngUbin(ix + 7777, iz - 3333), jumlah = GRAFIK === 'tinggi' ? 5000 : GRAFIK === 'hemat' ? 2600 : 1200, isi = [], bunga = [], c = [0,0,0];
+  var rng = rngUbin(ix + 7777, iz - 3333), jumlah = GRAFIK === 'tinggi' ? 5600 : GRAFIK === 'hemat' ? 2800 : 1200, isi = [], bunga = [], c = [0,0,0];
   var rumah = rumahDekatDaftar(x0, z0, RUMPUT_UK), B = (DJ.bangunan || []).filter(function(b){ return Math.abs(b.x - x0 - 32) < b.r + 40 && Math.abs(b.z - z0 - 32) < b.r + 40; });
   for(var i=0;i<jumlah;i++){
     var x = x0 + rng()*RUMPUT_UK, z = z0 + rng()*RUMPUT_UK, h = tinggiNode(n, x, z);
@@ -4431,7 +4490,7 @@ function gerakJelajah(dt){
     var DK = Math.hypot(jauhK0, naikK0)*(dalam ? Math.min(1, J.zoom) : J.zoom), pK = Math.max(-0.12, Math.min(1.35, Math.atan2(naikK0, jauhK0) + J.orbP));
     var jauhK = DK*Math.cos(pK), naikK = DK*Math.sin(pK);
     pejalan.g.position.set(K.x - O.x, K.y, K.z - O.z); pejalan.g.rotation.y = -K.h;
-    animasiPejalan(pejalan, K.v, K.lari, dt);
+    animasiPejalan(pejalan, K.v, K.lari, dt, K.belok || 0, (K.vy || 0) < -2.5, K.benturan || 0); K.benturan = 0;
     var kx = K.x - fc[0]*jauhK, kz = K.z - fc[1]*jauhK, ky = Math.max(K.y + naikK, dalam ? -1e9 : tanahJalan(kx, kz) + 1.6, 1.2);
     if(!J.cam) J.cam = _v(kx, ky, kz);
     var gkk = 1 - Math.exp(-dt*(dalam || S.t - J.putarT < 0.4 ? 12 : 6)); J.cam.x += (kx - J.cam.x)*gkk; J.cam.y += (ky - J.cam.y)*gkk; J.cam.z += (kz - J.cam.z)*gkk;
@@ -4645,7 +4704,21 @@ function pilihTempat(T){
     jarakAwal = 0;
   }
   cv.addEventListener('pointerup', lepas); cv.addEventListener('pointercancel', lepas);
-  cv.addEventListener('wheel', function(e){ if(!PV) return; e.preventDefault(); var t = titik(e); zoomPeta(e.deltaY < 0 ? 1.25 : 0.8, t[0], t[1]); }, {passive:false});
+  cv.addEventListener('wheel', function(e){
+    if(!PV) return; e.preventDefault(); var t = titik(e), sk = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 300 : 1;
+    if(e.ctrlKey || e.metaKey){ zoomPeta(Math.exp(-e.deltaY*sk*0.004), t[0], t[1]); return; }
+    var dx = e.deltaX*sk, dy = e.deltaY*sk; if(e.shiftKey && !dx){ dx = dy; dy = 0; }
+    PV.cx += dx/PV.s; PV.cz += dy/PV.s; batasiPeta(); gambarPetaBesar();
+  }, {passive:false});
+  /* tombol panah dan +/- di keyboard */
+  window.addEventListener('keydown', function(e){
+    if(layarKini !== 'petaLayar' || !PV) return;
+    var g = 60/PV.s, kode = e.code;
+    if(kode === 'ArrowLeft' || kode === 'KeyA'){ PV.cx -= g; } else if(kode === 'ArrowRight' || kode === 'KeyD'){ PV.cx += g; }
+    else if(kode === 'ArrowUp' || kode === 'KeyW'){ PV.cz -= g; } else if(kode === 'ArrowDown' || kode === 'KeyS'){ PV.cz += g; }
+    else if(e.key === '+' || e.key === '='){ zoomPeta(1.4); return; } else if(e.key === '-'){ zoomPeta(1/1.4); return; } else return;
+    e.preventDefault(); batasiPeta(); gambarPetaBesar();
+  });
   $('petaPlus').addEventListener('click', function(){ if(PV) zoomPeta(1.6); });
   $('petaMinus').addEventListener('click', function(){ if(PV) zoomPeta(1/1.6); });
   $('petaPusat').addEventListener('click', function(){ if(!PV) return; PV.cx = posJ().x; PV.cz = posJ().z; batasiPeta(); gambarPetaBesar(); });
@@ -4704,27 +4777,64 @@ function buatPejalan(c){
     var paha = new THREE.Group(); paha.position.set(s*0.095, 0.96, 0); g.add(paha); paha.add(new THREE.Mesh(gPaha, bOrang));
     var lutut = new THREE.Group(); lutut.position.y = -0.46; paha.add(lutut); lutut.add(new THREE.Mesh(gBetis, bOrang));
     kaki.push([paha, lutut]);
-    var bahu = new THREE.Group(); bahu.position.set(s*0.2, 1.45, 0); bahu.rotation.set(Math.PI, 0, -s*0.12); g.add(bahu); bahu.add(new THREE.Mesh(gAtas, bOrang));
+    var bahu = new THREE.Group(); bahu.position.set(s*0.2, 0.55, 0); bahu.rotation.set(Math.PI, 0, -s*0.12); badan.add(bahu); bahu.add(new THREE.Mesh(gAtas, bOrang));
     var siku = new THREE.Group(); siku.position.y = 0.3; bahu.add(siku); siku.add(new THREE.Mesh(gBawah, bOrang)); siku.rotation.x = 0.25;
     lengan.push([bahu, siku]);
   });
   g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   g.visible = false; scene.add(g);
-  return {g:g, badan:badan, kaki:kaki, lengan:lengan, fase:0, amp:0, warna:profil.warna};
+  return {g:g, badan:badan, kaki:kaki, lengan:lengan, fase:0, amp:0, lariF:0, udara:0, dip:0, dipV:0, pg:{}, t:0, warna:profil.warna};
 }
-function animasiPejalan(o, laju, lari, dt){
-  var tuju = laju > 0.2 ? 1 : 0;
-  o.amp += (tuju - o.amp)*Math.min(1, dt*8);
-  o.fase += dt*(lari ? 11 : 7)*o.amp;
-  var ay = lari ? 0.85 : 0.55;
+/* Gerak tubuh: langkah mengikuti jarak tempuh (kaki tidak meluncur), sendi memakai pegas sehingga
+   lengan dan badan sedikit tertinggal lalu menyusul seperti tubuh sungguhan. Saat jatuh tubuh lemas
+   (lengan terbuka, kaki menjuntai) dan saat mendarat lutut menekuk menahan beban. */
+function pegasSendi(o, kunci, tuju, dt, kaku, redam){
+  var p = o.pg[kunci]; if(!p){ p = o.pg[kunci] = [tuju, 0]; }
+  var n = dt > 0.02 ? 2 : 1, h = dt/n;
+  for(var i=0;i<n;i++){ p[1] += ((tuju - p[0])*kaku - p[1]*redam)*h; p[0] += p[1]*h; }
+  return p[0];
+}
+function animasiPejalan(o, laju, lari, dt, belok, udara, benturan){
+  dt = Math.min(dt, 0.05); o.t += dt;
+  var ampTuju = Math.min(1, laju/3.2);
+  o.amp += (ampTuju - o.amp)*Math.min(1, dt*(ampTuju > o.amp ? 6 : 4));
+  o.lariF += ((lari ? 1 : 0) - o.lariF)*Math.min(1, dt*5);
+  o.udara += ((udara ? 1 : 0) - o.udara)*Math.min(1, dt*(udara ? 6 : 12));
+  var LF = o.lariF, A = o.amp, U = o.udara;
+  /* satu siklus = dua langkah; panjang langkah bertambah saat berlari */
+  var siklus = 1.5 + 1.2*LF;
+  o.fase += (laju*dt/siklus)*Math.PI*2 + (A < 0.05 ? 0 : 0);
+  if(benturan){ o.dipV -= Math.min(6, benturan)*0.9; }
+  o.dipV += (-o.dip*120 - o.dipV*14)*dt; o.dip += o.dipV*dt; o.dip = Math.max(-0.35, Math.min(0.1, o.dip));
+  var dip = Math.min(0, o.dip);
+  var ayunPaha = (0.42 + 0.38*LF)*A, f0 = o.fase;
+  var naikTurun = (0.025 + 0.05*LF)*A*(Math.abs(Math.cos(f0)) - 0.6);
+  var napas = Math.sin(o.t*1.9)*0.006*(1 - A);
+  var tinggiBadan = naikTurun + napas + dip*0.8 - 0.04*LF*A;
   o.kaki.forEach(function(k, i){
-    var f = o.fase + (i ? Math.PI : 0);
-    k[0].rotation.x = Math.sin(f)*ay*o.amp;
-    k[1].rotation.x = -Math.max(0, Math.cos(f))*(lari ? 1.3 : 0.8)*o.amp;
-    var l = o.lengan[i]; l[0].rotation.x = Math.PI - Math.sin(f)*ay*0.9*o.amp; l[1].rotation.x = 0.25 + (lari ? 0.9 : 0.25)*o.amp;
+    var f = f0 + (i ? Math.PI : 0);
+    var paha = Math.sin(f)*ayunPaha - 0.12*LF*A - dip*0.9;
+    var lutut = (Math.max(0, Math.cos(f - 0.5)) * (0.75 + 0.85*LF) + 0.08)*A + 0.04 - dip*1.9;
+    /* pose melayang: satu kaki ke depan, satu menjuntai */
+    paha = paha*(1 - U) + U*(i ? -0.5 : 0.35); lutut = lutut*(1 - U) + U*(i ? 0.25 : 0.9);
+    k[0].rotation.x = pegasSendi(o, 'p' + i, paha, dt, 260, 26);
+    k[1].rotation.x = -pegasSendi(o, 'l' + i, lutut, dt, 300, 26);
+    k[0].position.y = 0.96 + tinggiBadan;
+    var l = o.lengan[i], sisi = i ? 1 : -1;
+    var bahuX = -Math.sin(f)*(0.38 + 0.55*LF)*A + 0.06*LF;
+    var siku = 0.2 + (0.18 + 1.1*LF)*A + 0.05*Math.sin(o.t*1.3 + i)*(1 - A);
+    var buka = 0.12 + 0.05*LF*A + U*1.1 + Math.max(0, -dip)*0.8;
+    bahuX = bahuX*(1 - U) + U*(i ? -0.9 : 0.5); siku = siku*(1 - U) + U*0.6;
+    l[0].rotation.x = Math.PI + pegasSendi(o, 'b' + i, bahuX, dt, 90, 11);
+    l[0].rotation.z = -sisi*pegasSendi(o, 'bz' + i, buka, dt, 70, 9);
+    l[1].rotation.x = pegasSendi(o, 's' + i, siku, dt, 120, 12);
   });
-  o.badan.position.y = 0.9 + Math.abs(Math.cos(o.fase))*(lari ? 0.07 : 0.035)*o.amp;
-  o.badan.rotation.x = (lari ? -0.18 : -0.05)*o.amp;
+  o.badan.position.y = 0.9 + tinggiBadan;
+  /* badan memuntir berlawanan dengan pinggul, condong ke depan saat lari, miring saat berbelok */
+  o.badan.rotation.y = pegasSendi(o, 'puntir', -Math.sin(f0)*(0.1 + 0.08*LF)*A, dt, 160, 18);
+  o.badan.rotation.x = pegasSendi(o, 'condong', -(0.04 + 0.2*LF)*A + dip*0.6 + U*0.15, dt, 80, 12);
+  o.badan.rotation.z = pegasSendi(o, 'goyang', Math.sin(f0)*0.035*A, dt, 120, 14);
+  o.g.rotation.z = pegasSendi(o, 'miring', Math.max(-0.25, Math.min(0.25, -(belok || 0)*0.06*laju/4)), dt, 40, 9);
 }
 /* titik darat terdekat dari perahu, untuk turun */
 function cariDarat(){
@@ -4772,8 +4882,9 @@ function langkahKaki(dt){
   var lari = !!(J.lari || tombolKaki.ShiftLeft || tombolKaki.ShiftRight);
   var laju = L > 0.12 ? L*(lari ? 9 : 4) : 0;
   if(laju){
-    var arah = J.camYaw + Math.atan2(ix, -iy);
+    var arah = J.camYaw + Math.atan2(ix, -iy), hLama = K.h;
     K.h += Math.atan2(Math.sin(arah - K.h), Math.cos(arah - K.h))*Math.min(1, dt*10);
+    K.belok = (K.h - hLama)/Math.max(dt, 1e-3);
     var f = majuJ(arah), nx = K.x + f[0]*laju*dt, nz = K.z + f[1]*laju*dt, ny = tinggiPijak(nx, nz, K.y);
     if(ny < -0.75){ laju = 0; if(S.t > S.teksSampai) teks(0, 'Air terlalu dalam', '#9fe3ff'); }
     else if(ny - K.y > 0.7 && (ny - K.y)/(laju*dt + 1e-6) > 2.4){ laju = 0; if(S.t > S.teksSampai) teks(0, 'Terlalu curam', '#ffd75e'); }
@@ -4782,7 +4893,14 @@ function langkahKaki(dt){
     else if(!terhalang(K.x, nz, K.y + 0.05) && tanahJalan(K.x, nz) > -0.75){ K.z = nz; }
     if(iy < 0.35 && S.t - J.putarT > 2.5) J.camYaw += Math.atan2(Math.sin(K.h - J.camYaw), Math.cos(K.h - J.camYaw))*Math.min(1, dt*1.6);
   }
-  K.v = laju; K.lari = lari && laju > 0; K.y = tinggiPijak(K.x, K.z, K.y);
+  if(!laju) K.belok = 0;
+  K.v = laju; K.lari = lari && laju > 0;
+  /* jatuh bebas bila tanah di bawah lebih rendah dari langkah biasa */
+  var lantai = tinggiPijak(K.x, K.z, K.y);
+  if(K.y - lantai > 0.45 || (K.vy || 0) < 0){
+    K.vy = (K.vy || 0) - 19*dt; K.y += K.vy*dt;
+    if(K.y <= lantai){ if(K.vy < -3) K.benturan = -K.vy*0.25; K.y = lantai; K.vy = 0; }
+  } else { K.y = lantai; K.vy = 0; }
 }
 (function(){
   var stik = $('stik'), bola = $('stikBola'), id = null;
@@ -4997,6 +5115,7 @@ $('tutupPeta').addEventListener('click', function(){ lanjut(); });
 $('sapaJ').addEventListener('click', sapaJ);
 document.addEventListener('keydown', function(e){ if(!dunia || !dunia.jelajah || e.repeat) return; if(e.key === 'm' || e.key === 'M'){ if(mode === 'main') bukaPeta(); else if(layarKini === 'petaLayar') lanjut(); } if(e.key === 'h' || e.key === 'H') sapaJ(); });
 window.koraTempat = function(){ return TEMPAT.map(function(T){ return [T.id, Math.round(Math.hypot(T.x-T.laut.x, T.z-T.laut.z)), Math.round(tanah(T.laut.x, T.laut.z)*10)/10, Math.round(tanah(T.x, T.z)*10)/10]; }); };
+window.koraAngkat = function(h){ if(J && J.kaki){ J.kaki.y += h; J.kaki.vy = -0.01; } };
 window.koraOrbit = function(){ return J ? {orbY:+J.orbY.toFixed(3), orbP:+J.orbP.toFixed(3), zoom:+J.zoom.toFixed(3), yaw:+yawKam().toFixed(3)} : null; };
 window.koraJelajah = function(){ return J ? {ruang:J.ruang ? (J.ruang.b ? J.ruang.b.nama : 'rumah') : null, misi:J.misi ? {id:J.misi.def.id, tahap:J.misi.tahap, n:J.misi.tujuan.length, kumpul:J.misi.kumpul, teks:$('misiJ').hidden ? '' : $('misiJTeks').textContent} : null, kaki:J.kaki ? {x:J.kaki.x, y:J.kaki.y, z:J.kaki.z, v:J.kaki.v} : null, aksi:$('aksiJ').hidden ? '' : $('aksiJ').textContent, x:J.x, z:J.z, h:J.h, lokasi:J.lokasi, online:!!ruangJ, peer:Object.keys(peerJ).length, bot:DJ.bot.length, kunjung:Object.keys(J.kunjung), tanah:tanah(J.x, J.z), v:S.v, draw:renderer.info.render.calls, segitiga:renderer.info.render.triangles} : null; };
 if(location.hash === '#uji') window.koraPeta = function(id){ var T = TEMPAT.filter(function(t){ return t.id === id; })[0]; return {pv:PV && [PV.cx, PV.cz, PV.s], titik:T && PV ? keLayarPeta(T.x, T.z) : null}; };
