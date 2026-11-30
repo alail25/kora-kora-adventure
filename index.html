@@ -62,8 +62,14 @@ svg.ik{width:22px;height:22px;fill:currentColor;flex:none}
 #kisah small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--pala);font-weight:800}
 #kisah b{display:block;font-family:var(--judul);font-size:17px;margin:2px 0 4px}
 #kisah p{margin:0;font-size:12.5px;line-height:1.45;color:var(--redup)}
-.petaBungkus{display:flex;justify-content:center;border-radius:14px;overflow:hidden;border:1px solid var(--garis);background:#0b4a5e}
-#petaBesar{display:block;max-width:100%}
+.layar>.panel{flex-shrink:0}
+.petaBungkus{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--garis);background:#0b4a5e}
+#petaBesar{display:block;width:100%;height:clamp(220px,56vh,460px);touch-action:none;cursor:grab}
+#petaBesar:active{cursor:grabbing}
+.alatPeta{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.alatPeta button{width:40px;height:40px;border-radius:12px;background:rgba(4,33,44,.78);border:1px solid var(--garis);font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center}
+.alatPeta svg{width:20px;height:20px;fill:currentColor}
+#pilihJ{position:absolute;left:8px;right:56px;bottom:8px;margin:0 auto;max-width:300px;padding:9px 14px;border-radius:999px;background:var(--pala);color:var(--laut);font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 #tujuanJ{display:flex;flex-wrap:wrap;gap:6px}
 #tujuanJ button{padding:7px 11px;font-size:12px;border-radius:999px}
 #tujuanJ button.sudah{color:var(--pala);border-color:var(--pala)}
@@ -277,7 +283,7 @@ input:focus-visible{outline:3px solid var(--pala);outline-offset:2px}
   #menu{flex-direction:row;align-items:stretch;padding-block:10px}
   #menu .atas{flex-direction:column;align-items:flex-start;justify-content:space-between;order:2;flex:1}
   .dompet{align-items:flex-start}
-  #menu .panel{margin:0;max-width:420px;overflow:auto;padding-top:12px}
+  #menu .panel{margin:0;max-width:420px;overflow:auto;padding-top:12px;flex-shrink:1}
   .lambang{width:42px;height:42px} .lambang svg{width:30px;height:30px}
   h1{font-size:30px}
   .panel{max-width:620px;gap:8px;padding-bottom:12px}
@@ -413,8 +419,11 @@ input:focus-visible{outline:3px solid var(--pala);outline-offset:2px}
     <div class="panel">
       <div class="motif"></div>
       <h2>Peta Maluku Utara</h2>
-      <div class="petaBungkus"><canvas id="petaBesar"></canvas></div>
-      <p class="fakta">Titik kuning: sudah disinggahi. Titik hijau: pemain online. Pilih tempat untuk langsung berlayar ke sana.</p>
+      <div class="petaBungkus"><canvas id="petaBesar" aria-label="Peta Maluku Utara. Geser untuk melihat sekitar, cubit untuk memperbesar."></canvas>
+        <div class="alatPeta"><button id="petaPlus" aria-label="Perbesar peta">+</button><button id="petaMinus" aria-label="Perkecil peta">&minus;</button><button id="petaPusat" aria-label="Ke posisi perahu"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></button></div>
+        <button id="pilihJ" hidden></button>
+      </div>
+      <p class="fakta">Geser peta dengan jari, cubit atau tekan + untuk memperbesar. Ketuk titik tempat lalu tekan tombolnya untuk berlayar ke sana. Titik kuning: sudah disinggahi. Titik hijau: pemain online.</p>
       <div id="tujuanJ"></div>
       <button id="tutupPeta" class="utama"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Kembali berlayar</button>
     </div>
@@ -3436,21 +3445,15 @@ function gambarPetaMini(dt){
   q.strokeStyle = 'rgba(246,251,247,.6)'; q.lineWidth = 2; q.beginPath(); q.arc(w/2,h/2,w/2-2,0,Math.PI*2); q.stroke();
   q.fillStyle = '#f6fbf7'; q.font = 'bold 11px sans-serif'; q.textAlign = 'center'; q.fillText('U', w/2, 13);
 }
+var PV = null;
 function bukaPeta(){
-  if(!petaDasar) buatPetaDasar();
   jeda(); tampil('petaLayar');
-  var cv = $('petaBesar'), kotak = cv.parentNode.getBoundingClientRect(), r = Math.min(2, window.devicePixelRatio || 1);
-  var rasioP = petaDasar.c.width / petaDasar.c.height, lebar = kotak.width, tinggiP = lebar / rasioP;
-  if(tinggiP > window.innerHeight*0.55){ tinggiP = window.innerHeight*0.55; lebar = tinggiP*rasioP; }
-  cv.style.width = lebar + 'px'; cv.style.height = tinggiP + 'px'; cv.width = lebar*r; cv.height = tinggiP*r;
-  var q = cv.getContext('2d'), sk = cv.width / petaDasar.c.width;
-  q.drawImage(petaDasar.c, 0, 0, cv.width, cv.height);
-  q.font = (11*r) + 'px sans-serif'; q.textAlign = 'center';
-  PULAU.forEach(function(P){ if(/Dodola/.test(P.nama)) return; var t = titikPeta(P.c[0], P.c[1]); q.fillStyle = 'rgba(4,33,44,.85)'; q.fillText(P.nama, t[0]*sk, t[1]*sk); });
-  TEMPAT.forEach(function(T){ var t = titikPeta(T.x, T.z); q.fillStyle = J.kunjung[T.id] || baca('korakora-kunjung', {})[T.id] ? '#ffc247' : '#f6fbf7'; q.beginPath(); q.arc(t[0]*sk, t[1]*sk, 3*r, 0, Math.PI*2); q.fill(); });
-  q.fillStyle = '#2ad1c4'; Object.keys(peerJ).forEach(function(k){ var t = titikPeta(peerJ[k].x, peerJ[k].z); q.beginPath(); q.arc(t[0]*sk, t[1]*sk, 3.5*r, 0, Math.PI*2); q.fill(); });
-  var t = titikPeta(J.x, J.z); q.save(); q.translate(t[0]*sk, t[1]*sk); q.rotate(J.h); q.fillStyle = '#e8553d'; q.strokeStyle = '#fff'; q.lineWidth = 1.5*r;
-  q.beginPath(); q.moveTo(0,-9*r); q.lineTo(6*r,7*r); q.lineTo(0,3*r); q.lineTo(-6*r,7*r); q.closePath(); q.fill(); q.stroke(); q.restore();
+  var cv = $('petaBesar'), r = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w*r); cv.height = Math.round(h*r);
+  var sMin = Math.min(w/(BATAS.x1 - BATAS.x0), h/(BATAS.z1 - BATAS.z0)) * 0.95;
+  if(!PV) PV = {s:sMin*4}; PV.cx = J.x; PV.cz = J.z;
+  PV.w = w; PV.h = h; PV.r = r; PV.sMin = sMin; PV.sMaks = 0.9; PV.pilih = null; $('pilihJ').hidden = true;
+  batasiPeta(); gambarPetaBesar();
   var d = $('tujuanJ'); d.textContent = '';
   var sudah = baca('korakora-kunjung', {});
   TEMPAT.forEach(function(T){
@@ -3458,6 +3461,105 @@ function bukaPeta(){
     b.addEventListener('click', function(){ berlayarKe(T); }); d.appendChild(b);
   });
 }
+function batasiPeta(){
+  PV.s = Math.max(PV.sMin, Math.min(PV.sMaks, PV.s));
+  PV.cx = Math.max(BATAS.x0, Math.min(BATAS.x1, PV.cx)); PV.cz = Math.max(BATAS.z0, Math.min(BATAS.z1, PV.cz));
+}
+function keLayarPeta(x, z){ return [(x - PV.cx)*PV.s + PV.w/2, (z - PV.cz)*PV.s + PV.h/2]; }
+function jalurPoli(q, poli){ q.beginPath(); poli.forEach(function(t, i){ if(i) q.lineTo(t[0], t[1]); else q.moveTo(t[0], t[1]); }); q.closePath(); }
+function gambarPetaBesar(){
+  if(!PV) return;
+  var cv = $('petaBesar'), q = cv.getContext('2d'), sudah = baca('korakora-kunjung', {});
+  q.setTransform(PV.r, 0, 0, PV.r, 0, 0);
+  q.fillStyle = '#0b4a5e'; q.fillRect(0, 0, PV.w, PV.h);
+  /* garis lintang dan bujur tiap 0,5 derajat */
+  q.strokeStyle = 'rgba(246,251,247,.08)'; q.lineWidth = 1;
+  for(var lon = 127; lon <= 129.01; lon += 0.5){ var a = keLayarPeta(kePeta(0, lon)[0], 0)[0]; q.beginPath(); q.moveTo(a, 0); q.lineTo(a, PV.h); q.stroke(); }
+  for(var lat = -1; lat <= 3.01; lat += 0.5){ var b = keLayarPeta(0, kePeta(lat, LON0)[1])[1]; q.beginPath(); q.moveTo(0, b); q.lineTo(PV.w, b); q.stroke(); }
+  q.save(); q.translate(PV.w/2, PV.h/2); q.scale(PV.s, PV.s); q.translate(-PV.cx, -PV.cz);
+  PULAU.forEach(function(P){
+    jalurPoli(q, P.poli); q.fillStyle = '#3f8a4a'; q.fill();
+    q.save(); jalurPoli(q, P.poli); q.clip();
+    P.puncak.forEach(function(pk){ var g = q.createRadialGradient(pk.x, pk.z, 0, pk.x, pk.z, pk.r*0.8); g.addColorStop(0, 'rgba(100,78,56,.95)'); g.addColorStop(1, 'rgba(100,78,56,0)'); q.fillStyle = g; q.fillRect(pk.x - pk.r, pk.z - pk.r, pk.r*2, pk.r*2); });
+    jalurPoli(q, P.poli); q.strokeStyle = '#e8d6a0'; q.lineWidth = Math.max(30, 3/PV.s); q.stroke();
+    q.restore();
+  });
+  q.restore();
+  var kotakNama = [];
+  function muat(x, y, lb){ var k = [x - lb/2 - 2, y - 7, x + lb/2 + 2, y + 7]; for(var i=0;i<kotakNama.length;i++){ var o = kotakNama[i]; if(k[0] < o[2] && k[2] > o[0] && k[1] < o[3] && k[3] > o[1]) return false; } kotakNama.push(k); return true; }
+  q.textAlign = 'center'; q.textBaseline = 'middle';
+  q.font = '700 12px sans-serif'; q.fillStyle = 'rgba(246,251,247,.92)'; q.strokeStyle = 'rgba(4,33,44,.85)'; q.lineWidth = 3;
+  PULAU.forEach(function(P){
+    if(/Dodola/.test(P.nama)) return;
+    var t = keLayarPeta(P.c[0], P.c[1]), lebarP = (P.max[0] - P.min[0])*PV.s;
+    if(lebarP < 18 && P.nama !== 'Ternate' && P.nama !== 'Tidore') return;
+    if(!muat(t[0], t[1], q.measureText(P.nama).width)) return;
+    q.strokeText(P.nama, t[0], t[1]); q.fillText(P.nama, t[0], t[1]);
+  });
+  var tampilNama = PV.s > PV.sMin*5;
+  q.font = '700 11px sans-serif';
+  if(PV.pilih){ var tp = keLayarPeta(PV.pilih.x, PV.pilih.z); muat(tp[0], tp[1] - 13, q.measureText(PV.pilih.nama).width); }
+  TEMPAT.forEach(function(T){
+    var t = keLayarPeta(T.x, T.z), dipilih = PV.pilih === T;
+    q.beginPath(); q.arc(t[0], t[1], dipilih ? 7 : 5, 0, Math.PI*2);
+    q.fillStyle = sudah[T.id] ? '#ffc247' : '#f6fbf7'; q.fill(); q.lineWidth = dipilih ? 3 : 1.5; q.strokeStyle = dipilih ? '#e8553d' : '#04212c'; q.stroke();
+    if(dipilih || (tampilNama && muat(t[0], t[1] - 13, q.measureText(T.nama).width))){ q.lineWidth = 3; q.strokeStyle = 'rgba(4,33,44,.85)'; q.fillStyle = '#f6fbf7'; q.strokeText(T.nama, t[0], t[1] - 13); q.fillText(T.nama, t[0], t[1] - 13); }
+  });
+  q.fillStyle = '#2ad1c4'; Object.keys(peerJ).forEach(function(k){ var t = keLayarPeta(peerJ[k].x, peerJ[k].z); q.beginPath(); q.arc(t[0], t[1], 5, 0, Math.PI*2); q.fill(); });
+  var p = keLayarPeta(J.x, J.z); q.save(); q.translate(p[0], p[1]); q.rotate(J.h); q.fillStyle = '#e8553d'; q.strokeStyle = '#fff'; q.lineWidth = 2;
+  q.beginPath(); q.moveTo(0,-11); q.lineTo(7,8); q.lineTo(0,4); q.lineTo(-7,8); q.closePath(); q.fill(); q.stroke(); q.restore();
+  /* skala jarak */
+  var km = [1,2,5,10,20,50,100].filter(function(k){ return k*KM*PV.s >= 50; })[0] || 100, pj = km*KM*PV.s;
+  q.fillStyle = 'rgba(4,33,44,.7)'; q.fillRect(8, 8, pj + 16, 24); q.fillStyle = '#f6fbf7'; q.fillRect(16, 24, pj, 3);
+  q.textAlign = 'left'; q.font = '700 11px sans-serif'; q.fillText(km + ' km', 16, 16);
+}
+function zoomPeta(f, sx, sz){
+  var ax = sx === undefined ? PV.w/2 : sx, az = sz === undefined ? PV.h/2 : sz;
+  var wx = PV.cx + (ax - PV.w/2)/PV.s, wz = PV.cz + (az - PV.h/2)/PV.s;
+  PV.s *= f; batasiPeta();
+  PV.cx = wx - (ax - PV.w/2)/PV.s; PV.cz = wz - (az - PV.h/2)/PV.s; batasiPeta(); gambarPetaBesar();
+}
+function pilihTempat(T){
+  PV.pilih = T; var b = $('pilihJ');
+  if(T){ b.textContent = 'Berlayar ke ' + T.nama; b.hidden = false; } else b.hidden = true;
+  gambarPetaBesar();
+}
+(function(){
+  var cv = $('petaBesar'), jari = {}, awal = null, gerak = 0, jarakAwal = 0;
+  function titik(e){ var k = cv.getBoundingClientRect(); return [e.clientX - k.left, e.clientY - k.top]; }
+  cv.addEventListener('pointerdown', function(e){
+    if(!PV) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    jari[e.pointerId] = titik(e); gerak = 0;
+    var ids = Object.keys(jari); if(ids.length === 2){ var a = jari[ids[0]], b = jari[ids[1]]; jarakAwal = Math.hypot(a[0]-b[0], a[1]-b[1]); }
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!PV || !jari[e.pointerId]) return;
+    var t = titik(e), lama = jari[e.pointerId], ids = Object.keys(jari);
+    if(ids.length === 1){ PV.cx -= (t[0] - lama[0])/PV.s; PV.cz -= (t[1] - lama[1])/PV.s; gerak += Math.abs(t[0]-lama[0]) + Math.abs(t[1]-lama[1]); jari[e.pointerId] = t; batasiPeta(); gambarPetaBesar(); }
+    else if(ids.length === 2){
+      jari[e.pointerId] = t; gerak = 99;
+      var a = jari[ids[0]], b = jari[ids[1]], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+      if(jarakAwal > 0){ zoomPeta(d/jarakAwal, (a[0]+b[0])/2, (a[1]+b[1])/2); jarakAwal = d; }
+    }
+  });
+  function lepas(e){
+    if(!jari[e.pointerId]) return;
+    var t = titik(e), satu = Object.keys(jari).length === 1; delete jari[e.pointerId];
+    if(satu && gerak < 10 && e.type === 'pointerup'){
+      var dekat = null, jd = 26;
+      TEMPAT.forEach(function(T){ var p = keLayarPeta(T.x, T.z), d = Math.hypot(p[0]-t[0], p[1]-t[1]); if(d < jd){ jd = d; dekat = T; } });
+      pilihTempat(dekat);
+    }
+    jarakAwal = 0;
+  }
+  cv.addEventListener('pointerup', lepas); cv.addEventListener('pointercancel', lepas);
+  cv.addEventListener('wheel', function(e){ if(!PV) return; e.preventDefault(); var t = titik(e); zoomPeta(e.deltaY < 0 ? 1.25 : 0.8, t[0], t[1]); }, {passive:false});
+  $('petaPlus').addEventListener('click', function(){ if(PV) zoomPeta(1.6); });
+  $('petaMinus').addEventListener('click', function(){ if(PV) zoomPeta(1/1.6); });
+  $('petaPusat').addEventListener('click', function(){ if(!PV) return; PV.cx = J.x; PV.cz = J.z; batasiPeta(); gambarPetaBesar(); });
+  $('pilihJ').addEventListener('click', function(){ if(PV && PV.pilih) berlayarKe(PV.pilih); });
+  window.addEventListener('resize', function(){ if(layarKini === 'petaLayar' && PV){ var r = PV.r; PV.w = cv.clientWidth; PV.h = cv.clientHeight; cv.width = Math.round(PV.w*r); cv.height = Math.round(PV.h*r); gambarPetaBesar(); } });
+})();
 function berlayarKe(T){
   J.x = T.laut.x; J.z = T.laut.z; J.h = Math.atan2(T.x - J.x, -(T.z - J.z)); J.cam = null; S.v = 0; J.lokasi = '';
   lanjut(); kabar('Berlayar ke ' + T.nama, 2.2);
@@ -3500,6 +3602,7 @@ $('sapaJ').addEventListener('click', sapaJ);
 document.addEventListener('keydown', function(e){ if(!dunia || !dunia.jelajah || e.repeat) return; if(e.key === 'm' || e.key === 'M'){ if(mode === 'main') bukaPeta(); else if(layarKini === 'petaLayar') lanjut(); } if(e.key === 'h' || e.key === 'H') sapaJ(); });
 window.koraTempat = function(){ return TEMPAT.map(function(T){ return [T.id, Math.round(Math.hypot(T.x-T.laut.x, T.z-T.laut.z)), Math.round(tanah(T.laut.x, T.laut.z)*10)/10, Math.round(tanah(T.x, T.z)*10)/10]; }); };
 window.koraJelajah = function(){ return J ? {x:J.x, z:J.z, h:J.h, lokasi:J.lokasi, online:!!ruangJ, peer:Object.keys(peerJ).length, bot:DJ.bot.length, kunjung:Object.keys(J.kunjung), tanah:tanah(J.x, J.z), v:S.v, draw:renderer.info.render.calls, segitiga:renderer.info.render.triangles} : null; };
+if(location.hash === '#uji') window.koraPeta = function(id){ var T = TEMPAT.filter(function(t){ return t.id === id; })[0]; return {pv:PV && [PV.cx, PV.cz, PV.s], titik:T && PV ? keLayarPeta(T.x, T.z) : null}; };
 if(location.hash === '#uji') window.koraPindah = function(id){ var T = TEMPAT.filter(function(t){ return t.id === id; })[0]; if(T) berlayarKe(T); };
 muatLevel({peta:'laut', tingkat:'seru', nomor:2024}); pasangPerahu(); segarkanMenu(); tulisDompet(); baru(); S.t = 0; ukuran(); tampil('menu'); requestAnimationFrame(bingkai);
 if(location.hash === '#uji'){ window.koraLoncat = function(d, dl){ S.d = d; S.dl = dl === undefined ? d + 6 : dl; }; window.koraKamera = function(a){ kameraUji = a; }; }
