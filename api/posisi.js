@@ -17,7 +17,7 @@ export async function POST(request) {
       await sql`DELETE FROM pemain WHERE id = ${id}`;
       return balas({ ok: true });
     }
-    const x = angka(b.x, -20000, 20000), z = angka(b.z, -20000, 20000), h = angka(b.h, -100, 100), v = angka(b.v, 0, 80);
+    const x = angka(b.x, -400000, 400000), z = angka(b.z, -400000, 400000), h = angka(b.h, -100, 100), v = angka(b.v, 0, 80);
     const n = String(b.n || 'Pemain').replace(/[\u0000-\u001f]/g, '').slice(0, 14) || 'Pemain';
     const w = Math.round(angka(b.w, 0, 7)), s = Math.round(angka(b.s, 0, 9e15));
     const hasil = await sql.transaction([
