@@ -91,7 +91,11 @@ svg.ik{width:22px;height:22px;fill:currentColor;flex:none}
 #misiJ.genting{background:var(--cengkeh);color:#fff;animation:denyut 1s infinite}
 #misiJPanah{width:16px;height:16px;flex:none;fill:currentColor;transition:transform .15s linear}
 #misiJTeks{overflow:hidden;text-overflow:ellipsis}
-#daftarMisiJ li{cursor:pointer} #misiHud.ok{color:var(--lagun)} #misiHud.gagal{color:#ff8f7d}
+#daftarMisiJ li{cursor:pointer}
+#dagangDaftar li{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+#dagangDaftar li button{padding:7px 10px;border-radius:10px;background:rgba(246,251,247,.12);font-weight:800;font-size:12px}
+#dagangDaftar li button:disabled{opacity:.35}
+#bicaraPeran{font-size:11px} #misiHud.ok{color:var(--lagun)} #misiHud.gagal{color:#ff8f7d}
 
 /* ---------- Kendali ---------- */
 #kendali{position:absolute;inset:auto 0 0;padding-block:0 calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"nilai nilai nilai" "irama irama irama" "kemudi . kanan";gap:10px;align-items:end;pointer-events:none}
@@ -172,7 +176,30 @@ html.pc .peta.seret button{pointer-events:none}
 .peta b{font-size:13px;line-height:1.15;padding:0 8px;font-weight:800}
 .peta small{display:block;font-size:10.5px;font-weight:600;color:var(--redup);padding:2px 8px 0;line-height:1.25}
 .peta button[aria-pressed="true"]{border-color:var(--pala);background:rgba(255,194,71,.16);transform:translateY(-2px)}
-.baris3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.baris3{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.baris3 button{min-width:0;font-size:10.5px!important;line-height:1.15;text-align:center}
+.baris3 button span.bulat{width:42px!important;height:42px!important}
+.papan{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left;font-variant-numeric:tabular-nums}
+.papan li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:rgba(246,251,247,.06);font-size:13px}
+.papan li b{font-family:var(--judul);font-weight:400;font-size:16px;color:var(--redup);text-align:center}
+.papan li:nth-child(1) b{color:var(--pala)} .papan li:nth-child(2) b{color:#d5e0ea} .papan li:nth-child(3) b{color:#d08a52}
+.papan li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.papan li small{color:var(--redup);font-size:11px;margin-left:6px}
+.papan li em{font-style:normal;font-weight:800}
+.papan li.saya{background:rgba(255,194,71,.16);box-shadow:inset 0 0 0 1px var(--pala)}
+.papanInfo{font-size:12px;color:var(--redup);min-height:16px}
+#papanPeta{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px 4px}
+#papanPeta button{flex:none;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(246,251,247,.08);border:1px solid var(--garis);color:var(--redup)}
+#papanPeta button[aria-pressed="true"]{background:var(--buih);color:var(--laut)}
+.buku{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.buku button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(246,251,247,.07);border:1px solid var(--garis);min-width:0}
+.buku button b{font-size:13px;line-height:1.2} .buku button small{font-size:11px;color:var(--redup);line-height:1.25}
+.buku button.kunci{opacity:.5} .buku button.kunci b{color:var(--redup)}
+.buku button.baru{border-color:var(--pala)}
+#bukuIsi .kartu p+p{margin-top:8px}
+#bukuIsi .tahu{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(122,42,24,.08);font-size:12.5px}
+.batang{height:8px;border-radius:4px;background:rgba(246,251,247,.1);overflow:hidden}
+.batang i{display:block;height:100%;background:linear-gradient(90deg,var(--lagun),var(--pala));border-radius:4px}
 .baris3 button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--redup);padding:6px 0;border-radius:14px}
 .baris3 button span.bulat{width:46px;height:46px;border-radius:50%;background:rgba(246,251,247,.1);border:1px solid var(--garis);display:grid;place-items:center;color:var(--buih)}
 .baris3 button:active span.bulat{background:var(--lagun);color:var(--laut)}
@@ -448,9 +475,24 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
       <nav class="baris3">
         <button data-buka="perahu"><span class="bulat"><svg class="ik" viewBox="0 0 24 24"><path d="M2 15h20l-3 4H5zM11 3v10H5zM13 6l5 7h-5z"/></svg></span>Perahu</button>
         <button data-buka="lencana"><span class="bulat"><svg class="ik" viewBox="0 0 24 24"><path d="M7 2h4l1 5-3 3zM13 2h4l-2 8-3-3zM12 9a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg></span>Lencana</button>
+        <button data-buka="peringkat"><span class="bulat"><svg class="ik" viewBox="0 0 24 24"><path d="M3 13h5v8H3zm6.5-6h5v14h-5zM16 10h5v11h-5zM12 1l1.2 2.5 2.8.4-2 2 .5 2.7L12 7.3 9.5 8.6l.5-2.7-2-2 2.8-.4z"/></svg></span>Peringkat</button>
+        <button data-buka="bukuLayar"><span class="bulat"><svg class="ik" viewBox="0 0 24 24"><path d="M4 3h7a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H4zm16 0h-5a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h5zM6 7v2h3V7zm9 0v2h3V7z"/></svg></span>Buku Rempah</button>
         <button data-buka="setelan"><span class="bulat"><svg class="ik" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm9 3h-2.1a7 7 0 0 0-1-2.4l1.5-1.5-1.5-1.5-1.5 1.5A7 7 0 0 0 13 6.1V4h-2v2.1a7 7 0 0 0-2.4 1L7.1 5.6 5.6 7.1l1.5 1.5A7 7 0 0 0 6.1 11H4v2h2.1a7 7 0 0 0 1 2.4l-1.5 1.5 1.5 1.5 1.5-1.5a7 7 0 0 0 2.4 1V20h2v-2.1a7 7 0 0 0 2.4-1l1.5 1.5 1.5-1.5-1.5-1.5a7 7 0 0 0 1-2.4H21z"/></svg></span>Setelan</button>
         <button data-buka="cara"><span class="bulat"><svg class="ik" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 1 0-3.3-1.4H8a4 4 0 1 1 7.1 2.3z"/></svg></span>Cara main</button>
       </nav>
+    </div>
+  </div>
+
+  <div id="bicaraLayar" class="layar pad" hidden>
+    <div class="panel">
+      <div class="motif"></div>
+      <div class="kepala"><h2 id="bicaraNama"></h2><span class="chip" id="bicaraPeran"></span></div>
+      <div class="kartu"><p id="bicaraTeks"></p></div>
+      <div id="dagang" hidden>
+        <p class="fakta" id="dagangInfo"></p>
+        <ul class="daftar" id="dagangDaftar"></ul>
+      </div>
+      <div class="grup"><button id="bicaraLagi" class="kedua">Tanya lagi</button><button id="bicaraTutup" class="utama" style="font-size:18px">Pamit</button></div>
     </div>
   </div>
 
@@ -534,6 +576,33 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
     </div>
   </div>
 
+  <div id="peringkat" class="layar pad" hidden>
+    <div class="panel">
+      <div class="motif"></div>
+      <div class="kepala"><button class="kembali tutup" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8 1.6-1.6L10.2 12l6.4-6.4z"/></svg></button><h2>Papan Peringkat</h2></div>
+      <p class="fakta">Waktu tercepat sampai finis di tiap peta balapan, dari semua pemain.</p>
+      <div id="papanPeta" role="group" aria-label="Pilih peta"></div>
+      <ol id="papanDaftar" class="papan"></ol>
+      <p id="papanInfo" class="papanInfo" role="status"></p>
+      <button class="utama tutup">Kembali</button>
+    </div>
+  </div>
+
+  <div id="bukuLayar" class="layar pad" hidden>
+    <div class="panel">
+      <div class="motif"></div>
+      <div class="kepala"><button class="kembali tutup" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8 1.6-1.6L10.2 12l6.4-6.4z"/></svg></button><h2>Buku Rempah</h2></div>
+      <p class="fakta" id="bukuJumlah"></p>
+      <div class="batang"><i id="bukuBatang"></i></div>
+      <div id="bukuIsi" hidden>
+        <div class="kartu"><b id="bukuJudul"></b><p id="bukuSub" class="fakta" style="color:#7a5a3a"></p><p id="bukuTeks"></p><p class="tahu" id="bukuTahu"></p></div>
+        <button id="bukuKembali" class="kedua" style="margin-top:10px;width:100%">Kembali ke daftar</button>
+      </div>
+      <div id="bukuDaftar" class="buku"></div>
+      <button class="utama tutup">Kembali</button>
+    </div>
+  </div>
+
   <div id="lencana" class="layar pad" hidden>
     <div class="panel">
       <div class="motif"></div>
@@ -554,6 +623,8 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
         <button id="tombolMusik" class="kedua">Musik: nyala</button>
         <button id="tombolBayang" class="kedua">Perahu bayangan: nyala</button>
         <button id="tombolTeriak" class="kedua">Teriakan: nyala</button>
+        <button id="tombolBahasa" class="kedua">Bahasa: Indonesia</button>
+        <button id="pasangApp" class="kedua" hidden>Pasang di layar HP</button>
       </div>
       <div class="label">Jeda suara</div>
       <p class="fakta">Kalau bunyi tifa terlambat dari bulatan, ketuk tombol mengikuti bunyi supaya game mengukur jedanya.</p>
@@ -598,6 +669,7 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
       </div>
       <p id="hdapat"></p>
       <p id="hrekor" class="fakta"></p>
+      <div id="hPapan" hidden><div class="label" style="margin-bottom:6px">Papan peringkat peta ini</div><ol id="hPapanDaftar" class="papan"></ol><p id="hPapanInfo" class="papanInfo"></p></div>
       <div class="kartu"><b id="hkartu"></b><p id="hfakta"></p></div>
       <button id="ulang" class="utama">Level baru</button>
       <div class="grup">
@@ -771,7 +843,7 @@ matahari.position.copy(ARAH_SURYA).multiplyScalar(100); scene.add(matahari);
 var HP = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
 var NILAI_MUTU = {tinggi:1, hemat:0, ringan:-1};
 var GRAFIK = baca('korakora-mutu', HP ? 'hemat' : 'tinggi'); if(!(GRAFIK in NILAI_MUTU)) GRAFIK = 'hemat';
-var MUTU = {value: NILAI_MUTU[GRAFIK]}, SURYA = {value:1}, AWAN = {value:0.45}, GUNUNG_KABUT = {value:0.22};
+var MALAM = {value:0}, MUTU = {value: NILAI_MUTU[GRAFIK]}, SURYA = {value:1}, AWAN = {value:0.45}, GUNUNG_KABUT = {value:0.22};
 var WARNA_SURYA = new THREE.Color(0xfff0cf);
 var DERAU = [
   'float hash3(vec3 p){ p = fract(p*0.3183099+0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }',
@@ -872,10 +944,10 @@ function bahanPhong(w, jenis, lain, lokal){
 var langit = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), new THREE.ShaderMaterial({
   side:THREE.BackSide, depthWrite:false, fog:false,
   uniforms:{ bawah:{value:KABUT}, atas:{value:new THREE.Color(0x2f8fcf)}, arahSurya:{value:ARAH_SURYA}, warnaSurya:{value:WARNA_SURYA},
-    surya:SURYA, awan:AWAN, waktu:{value:0}, mutu:MUTU },
+    surya:SURYA, awan:AWAN, waktu:{value:0}, mutu:MUTU, malam:MALAM },
   vertexShader:'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader:[
-    'uniform vec3 bawah; uniform vec3 atas; uniform vec3 arahSurya; uniform vec3 warnaSurya; uniform float surya; uniform float awan; uniform float waktu; uniform float mutu;',
+    'uniform vec3 bawah; uniform vec3 atas; uniform vec3 arahSurya; uniform vec3 warnaSurya; uniform float surya; uniform float awan; uniform float waktu; uniform float mutu; uniform float malam;',
     'varying vec3 p;',
     'float h2(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }',
     'float n2(vec2 q){ vec2 i=floor(q), f=fract(q); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }',
@@ -885,6 +957,7 @@ var langit = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), new THREE.Sha
     ' float s = max(dot(d, arahSurya), 0.0);',
     ' c += warnaSurya*surya*(pow(s,6.0)*0.22 + pow(s,60.0)*0.4);',
     ' c = mix(c, vec3(1.0,0.98,0.9), surya*smoothstep(0.9993,0.9996,s));',
+    ' float mAwan = 0.0;',
     ' if(d.y > 0.0 && mutu > -0.5){',
     '  vec2 q = d.xz/(d.y+0.1)*1.5 + vec2(waktu*0.008, waktu*0.003);',
     '  float f = n2(q)*0.55 + n2(q*2.1+3.1)*0.3;',
@@ -893,8 +966,10 @@ var langit = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), new THREE.Sha
     '  vec3 cw = mix(mix(bawah,vec3(0.55,0.6,0.66),0.5), vec3(1.0,0.99,0.97), smoothstep(0.35,0.85,f));',
     '  cw += warnaSurya*surya*pow(s,5.0)*0.35;',
     '  cw = mix(cw, bawah, 1.0-smoothstep(0.02,0.3,d.y));',
-    '  c = mix(c, cw, m*0.92);',
+    '  c = mix(c, cw, m*0.92); mAwan = m;',
     ' }',
+    ' if(malam > 0.01 && d.y > 0.0){ vec3 g = floor(d*230.0); float r = fract(sin(dot(g, vec3(12.9898,78.233,37.719)))*43758.5453);',
+    '  float b = smoothstep(0.9955, 1.0, r)*(0.6 + 0.4*sin(waktu*2.0 + r*80.0)); c += vec3(0.9,0.95,1.0)*b*malam*smoothstep(0.02,0.2,d.y)*(1.0 - mAwan); }',
     ' gl_FragColor = vec4(c,1.0); }'
   ].join('\n')
 }));
@@ -1660,6 +1735,7 @@ function terapkanCuaca(){
   SURYA.value = {cerah:1, senja:1, hujan:0, kabut:0.25}[cuaca];
   AWAN.value = {cerah:0.42, senja:0.5, hujan:0.9, kabut:0.2}[cuaca];
   GUNUNG_KABUT.value = {cerah:0.2, senja:0.28, hujan:0.5, kabut:0.72}[cuaca];
+  MALAM.value = 0; if(lampuDalam) lampuDalam.intensity = 0;
 }
 /* burung, ikan melompat, dan hujan. Semuanya hiasan di luar jalur. */
 function buatHiasan(g, nama, r){
@@ -2137,7 +2213,7 @@ function baru(){
   $('kabar').hidden = true;
   buih.forEach(function(b){ b.umur = 9; });
 }
-var LAYAR = ['menu','rehat','hasil','perahu','setelan','cara','cerita','lencana','petaLayar','misiJLayar'], layarKini = 'menu', asalLayar = 'menu';
+var LAYAR = ['menu','rehat','hasil','perahu','setelan','cara','cerita','lencana','petaLayar','misiJLayar','peringkat','bukuLayar','bicaraLayar'], layarKini = 'menu', asalLayar = 'menu';
 function tampil(nama){
   layarKini = nama;
   LAYAR.forEach(function(n){ $(n).hidden = n !== nama; });
@@ -2331,7 +2407,7 @@ function selesaiDuo(){
     ['Kombo terbaik'].concat(P.map(function(p){ return p.terbaik; })),
     ['Rempah'].concat(P.map(function(p){ return p.rempah; }))];
   baris.forEach(function(b,i){ var tr = tabel.insertRow(); b.forEach(function(v){ var c = document.createElement(i ? 'td' : 'th'); c.textContent = v; tr.appendChild(c); }); });
-  tabel.hidden = false; $('hangka').hidden = true; $('piala').hidden = true; $('hrekor').textContent = ''; $('hdapat').textContent = ''; $('bintang').hidden = true; $('sama').textContent = 'Ulangi level';
+  tabel.hidden = false; $('hangka').hidden = true; $('hPapan').hidden = true; $('piala').hidden = true; $('hrekor').textContent = ''; $('hdapat').textContent = ''; $('bintang').hidden = true; $('sama').textContent = 'Ulangi level';
   sorak(); teriak(namaPemain(u) + ' menang!');
   $('sama').hidden = false; $('ulang').textContent = 'Level baru'; aksiUlang = function(){ mulai(false); };
   var kd = kartuDari(namaPeta, level.nomor); $('hkartu').textContent = kd[0]; $('hfakta').textContent = kd[1];
@@ -2341,7 +2417,7 @@ function selesaiDuo(){
 function selesai(){
   mode = 'hasil'; lepas();
   if(level.duo){ modePilih = 'duo'; selesaiDuo(); return; }
-  $('duoHasil').hidden = true; $('hangka').hidden = false;
+  $('duoHasil').hidden = true; $('hangka').hidden = false; $('hPapan').hidden = true;
   var menang = S.d >= JARAK && S.d >= S.dl;
   var selisih = Math.abs(S.d - S.dl).toFixed(0);
   var jumlah = Math.max(1, Math.floor(nK(S.t))+1);
@@ -2386,6 +2462,7 @@ function selesai(){
     var kunci = 'korakora-rekor-'+namaPeta+'-'+tingkat, lama = +baca(kunci, 0) || 0;
     if(menang && (!lama || S.t < lama)){ lama = S.t; simpan(kunci, lama); $('hrekor').textContent = 'Rekor baru di peta dan tingkat ini!'; }
     else $('hrekor').textContent = lama ? 'Rekor waktumu di peta dan tingkat ini: '+lama.toFixed(1)+' detik.' : '';
+    tampilPapanHasil(namaPeta, S.d >= JARAK ? S.t : 0);
   } else {
     $('sama').hidden = true;
     if(!juara) juara = {babak:level.babak, gagal:0, nomor:level.nomor};
@@ -2492,11 +2569,183 @@ document.querySelectorAll('[data-buka]').forEach(function(b){ b.addEventListener
   var tuju = b.getAttribute('data-buka'); asalLayar = layarKini; siapkanSuara();
   if(tuju === 'perahu'){ buatToko(); $('tokoInfo').textContent = 'Kumpulkan rempah saat balapan untuk membuka hiasan baru.'; }
   if(tuju === 'lencana') buatDaftarLencana();
+  if(tuju === 'peringkat') bukaPapan(namaPeta in PETA ? namaPeta : 'laut');
+  if(tuju === 'bukuLayar') buatBuku();
   tulisDompet(); tampil(tuju);
 }); });
 document.querySelectorAll('.tutup').forEach(function(b){ b.addEventListener('click', function(){
   hentikanTes(); if(document.activeElement) document.activeElement.blur(); tampil(asalLayar);
 }); });
+
+/* ---------- Papan peringkat online ----------
+   Di website (Vercel): /api/rekor menyimpan ke database Neon.
+   Di Claude: database bawaan artifact (dokumen rekor/<pemain>).
+   Tanpa keduanya: hanya rekor di perangkat ini. */
+var PETA_LOMBA = ['laut','sungai','terjun','puncak','tolire','sulamadaha','tidore','jailolo'];
+var papanSumber = null;
+function idPemain(){ var id = baca('korakora-id', null); if(!id || !/^[a-z0-9]{8,24}$/.test(id)){ id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); simpan('korakora-id', id); } return id; }
+function sumberPapan(){
+  if(papanSumber) return papanSumber;
+  papanSumber = new Promise(function(beres){
+    if(!(window.claude && window.claude.use) && /^https?:$/.test(location.protocol)){ beres({jenis:'server'}); return; }
+    if(!(window.claude && window.claude.use)){ beres(null); return; }
+    Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function(a){
+      if(!a[0]) return beres(null);
+      (a[1] && a[1].id ? a[1].id() : Promise.resolve(null)).then(function(uid){ beres(uid ? {jenis:'claude', db:a[0], uid:uid} : null); }, function(){ beres(null); });
+    }, function(){ beres(null); });
+  });
+  return papanSumber;
+}
+function waktuBatas(p){ return new Promise(function(beres, gagal){ var t = setTimeout(function(){ gagal(new Error('waktu habis')); }, 10000); p.then(function(v){ clearTimeout(t); beres(v); }, function(e){ clearTimeout(t); gagal(e); }); }); }
+function papanClaude(src, peta){
+  var kunci = 'w_' + peta;
+  return src.db.collection('rekor').orderBy(kunci, 'asc').limit(200).get().then(function(snap){
+    var semua = []; snap.docs.forEach(function(d){ var v = d.data() || {}; var w = +v[kunci]; if(w > 0) semua.push({id:d.id, nama:String(v.nama || 'Pendayung').slice(0, 14), waktu:w, tingkat:String(v['t_' + peta] || '')}); });
+    semua.sort(function(a, b){ return a.waktu - b.waktu; });
+    var saya = null; semua.forEach(function(r, i){ if(r.id === src.uid) saya = {waktu:r.waktu, peringkat:i + 1}; });
+    return {peta:peta, daftar:semua.slice(0, 10).map(function(r){ return {nama:r.nama, waktu:r.waktu, tingkat:r.tingkat, saya:r.id === src.uid}; }), saya:saya};
+  });
+}
+function ambilPapan(peta){
+  return sumberPapan().then(function(src){
+    if(!src) return null;
+    if(src.jenis === 'server') return waktuBatas(fetch('/api/rekor?peta=' + encodeURIComponent(peta) + '&id=' + idPemain()).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }));
+    return waktuBatas(papanClaude(src, peta));
+  });
+}
+function kirimPapan(peta, waktu){
+  var nama = namaTim() || 'Pendayung';
+  return sumberPapan().then(function(src){
+    if(!src) return null;
+    if(src.jenis === 'server') return waktuBatas(fetch('/api/rekor', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:idPemain(), peta:peta, nama:nama, waktu:waktu, tingkat:tingkat})}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }));
+    var dok = src.db.doc('rekor/' + src.uid);
+    return waktuBatas(dok.get().then(function(sn){
+      var lama = sn.exists ? +((sn.data() || {})['w_' + peta]) || 0 : 0, isi = {nama:nama};
+      if(!lama || waktu < lama){ isi['w_' + peta] = Math.round(waktu*10)/10; isi['t_' + peta] = tingkat; }
+      return (sn.exists ? dok.update(isi) : dok.set(isi));
+    }).then(function(){ return papanClaude(src, peta); }));
+  });
+}
+var NAMA_TINGKAT = {santai:'Santai', seru:'Seru', jagoan:'Jagoan'};
+function isiPapan(ol, info, data){
+  ol.textContent = '';
+  if(!data){ info.textContent = 'Papan peringkat online tidak tersedia di sini. Rekormu tetap tersimpan di perangkat ini.'; return; }
+  if(!data.daftar.length){ info.textContent = 'Belum ada rekor di peta ini. Jadilah yang pertama!'; return; }
+  data.daftar.forEach(function(r, i){
+    var li = document.createElement('li'); if(r.saya) li.className = 'saya';
+    var b = document.createElement('b'); b.textContent = i + 1;
+    var sp = document.createElement('span'); sp.textContent = r.nama; if(r.tingkat){ var sm = document.createElement('small'); sm.textContent = NAMA_TINGKAT[r.tingkat] || ''; sp.appendChild(sm); }
+    var em = document.createElement('em'); em.textContent = (+r.waktu).toFixed(1) + ' dtk';
+    li.appendChild(b); li.appendChild(sp); li.appendChild(em); ol.appendChild(li);
+  });
+  info.textContent = data.saya ? (data.saya.peringkat > 10 ? 'Peringkatmu: ' + data.saya.peringkat + ' (' + data.saya.waktu.toFixed(1) + ' dtk)' : 'Kamu ada di 10 besar!') : 'Menangkan balapan di peta ini untuk masuk papan.';
+}
+var papanPilih = 'laut', papanMinta = 0;
+function bukaPapan(peta){
+  papanPilih = PETA_LOMBA.indexOf(peta) >= 0 ? peta : 'laut';
+  var wadah = $('papanPeta');
+  if(!wadah.children.length) PETA_LOMBA.forEach(function(k){
+    var b = document.createElement('button'); b.textContent = PETA[k].nama.split(',')[0]; b.setAttribute('data-k', k);
+    b.addEventListener('click', function(){ bukaPapan(k); }); wadah.appendChild(b);
+  });
+  Array.prototype.forEach.call(wadah.children, function(b){ var on = b.getAttribute('data-k') === papanPilih; b.setAttribute('aria-pressed', String(on)); if(on && b.scrollIntoView) b.scrollIntoView({block:'nearest', inline:'nearest'}); });
+  $('papanDaftar').textContent = ''; $('papanInfo').textContent = 'Memuat papan peringkat...';
+  var no = ++papanMinta;
+  ambilPapan(papanPilih).then(function(d){ if(no === papanMinta) isiPapan($('papanDaftar'), $('papanInfo'), d); },
+    function(){ if(no === papanMinta) $('papanInfo').textContent = 'Papan peringkat belum bisa dimuat. Periksa internet lalu buka lagi.'; });
+}
+function tampilPapanHasil(peta, waktu){
+  if(PETA_LOMBA.indexOf(peta) < 0) return;
+  $('hPapan').hidden = false; $('hPapanDaftar').textContent = ''; $('hPapanInfo').textContent = waktu ? 'Mengirim waktumu...' : 'Memuat...';
+  var no = ++papanMinta, p = waktu && waktu >= 25 ? kirimPapan(peta, waktu) : ambilPapan(peta);
+  p.then(function(d){ if(no === papanMinta) isiPapan($('hPapanDaftar'), $('hPapanInfo'), d); },
+    function(){ if(no === papanMinta) $('hPapanInfo').textContent = 'Papan peringkat belum bisa dimuat. Rekormu tetap tersimpan di perangkat ini.'; });
+}
+
+/* ---------- Buku Rempah: halaman sejarah yang terbuka saat tempat disinggahi ---------- */
+var BUKU = {
+  oranje:['Benteng Oranje dibangun Belanda pada 1607 di Ternate, di atas bekas benteng yang lebih tua. Sebelum Batavia berdiri, benteng ini menjadi pusat pemerintahan VOC di Hindia, dan Gubernur Jenderal pertama, Pieter Both, berkantor di sini.', 'Benteng ini menjadi pusat VOC karena Maluku adalah satu-satunya penghasil cengkeh dunia pada masa itu.'],
+  masjid:['Masjid Sultan Ternate adalah masjid kesultanan yang berdiri tidak jauh dari Kedaton. Bangunannya memakai atap bertumpuk khas masjid kuno Nusantara, dan sampai sekarang masih dipakai untuk upacara adat kesultanan.', 'Ternate adalah salah satu kerajaan Islam tertua di kawasan timur Nusantara.'],
+  kedaton:['Kedaton adalah istana Sultan Ternate yang dibangun pada awal abad ke-19. Kini sebagian istana menjadi museum yang menyimpan mahkota sultan, senjata, dan pusaka kesultanan.', 'Ternate, Tidore, Jailolo, dan Bacan disebut Maluku Kie Raha, artinya empat gunung atau empat kerajaan Maluku.'],
+  tolukko:['Benteng Tolukko dibangun Portugis sekitar tahun 1540 di atas bukit kecil di tepi pantai Ternate, lalu diperbaiki Belanda pada awal abad ke-17. Ukurannya kecil, tetapi letaknya pas untuk mengawasi kapal di selat.', 'Dari benteng ini terlihat jelas laut ke arah Halmahera.'],
+  kastela:['Benteng Kastela didirikan Portugis mulai 1522. Di sinilah Sultan Khairun dibunuh pada 1570. Putranya, Sultan Baabullah, lalu mengepung benteng ini selama lima tahun hingga Portugis menyerah dan pergi dari Ternate pada 1575.', 'Kemenangan Baabullah membuat Ternate menjadi salah satu kesultanan terkuat di timur Nusantara.'],
+  angus:['Batu Angus adalah hamparan batu hitam dari lava Gunung Gamalama yang membeku. Batu-batunya kasar dan berwarna gelap seperti hangus terbakar, karena itulah tempat ini dinamai Batu Angus.', 'Lava yang membeku cepat di permukaan membuat batu berpori dan berujung tajam.'],
+  tolire:['Danau Tolire Besar berada di kaki Gunung Gamalama, dikelilingi tebing curam. Menurut cerita rakyat, danau ini terbentuk dari sebuah kampung yang tenggelam karena kutukan.', 'Banyak pengunjung mencoba melempar batu ke danau dari atas tebing, dan konon batu itu tidak pernah sampai ke air.'],
+  sulamadaha:['Pantai Sulamadaha di utara Ternate terkenal dengan pasir hitamnya dan air laut yang sangat jernih. Di dekatnya ada teluk kecil yang tenang, tempat orang berenang dan melihat ikan.', 'Dari pantai ini terlihat Pulau Hiri di seberang selat.'],
+  gamalama:['Gunung Gamalama adalah gunung api aktif setinggi sekitar 1.715 meter. Pulau Ternate sebenarnya adalah tubuh gunung ini sendiri, dan penduduknya tinggal melingkar di kakinya.', 'Tanah vulkanik di lereng Gamalama sangat subur untuk cengkeh dan pala.'],
+  maitara:['Pulau Maitara adalah pulau kecil di antara Ternate dan Tidore, dengan pantai berpasir putih dan terumbu karang.', 'Pemandangan Maitara dengan Tidore di belakangnya pernah menjadi gambar uang kertas seribu rupiah.'],
+  tahula:['Benteng Tahula di Soasio, Tidore, dibangun Spanyol pada awal abad ke-17 di atas bukit karang. Benteng ini bagian dari persaingan Spanyol, Portugis, dan Belanda memperebutkan rempah Maluku.', 'Tidore adalah saingan sekaligus tetangga Ternate selama berabad-abad.'],
+  kiematubu:['Kie Matubu adalah gunung api yang membentuk Pulau Tidore, tingginya lebih dari 1.700 meter. Dalam bahasa Tidore, "kie" berarti gunung.', 'Puncak Kie Matubu sering tertutup awan pada siang hari.'],
+  sasadu:['Sasadu adalah rumah adat Suku Sahu di Jailolo, Halmahera Barat. Bangunannya terbuka tanpa dinding dan dipakai untuk musyawarah serta pesta adat, misalnya syukuran panen.', 'Atap sasadu dibuat rendah, sehingga siapa pun yang masuk harus menunduk sebagai tanda hormat.'],
+  sofifi:['Sofifi di Pulau Halmahera adalah ibu kota Provinsi Maluku Utara. Pusat pemerintahan provinsi pindah dari Ternate ke Sofifi pada 2010.', 'Dari Ternate, Sofifi bisa dicapai dengan speedboat menyeberangi laut dalam waktu kurang dari satu jam.'],
+  makian:['Pulau Makian adalah pulau gunung api di selatan Ternate. Bersama Ternate, Tidore, Moti, dan Bacan, Makian dulu termasuk pulau asal cengkeh dunia.', 'Gunung api Makian pernah meletus besar pada 1988 sehingga penduduknya harus mengungsi.'],
+  morotai:['Pulau Morotai menjadi pangkalan besar Sekutu dalam Perang Dunia II setelah direbut pada 1944, di bawah komando Jenderal Douglas MacArthur. Sisa pesawat, kapal, dan kendaraan perang masih bisa ditemukan di sana.', 'Seorang tentara Jepang, Teruo Nakamura, bersembunyi di hutan Morotai hingga 1974 karena tidak tahu perang sudah berakhir.'],
+  dodola:['Pulau Dodola di Morotai terdiri dari Dodola Besar dan Dodola Kecil. Saat air laut surut, keduanya tersambung jalur pasir putih yang bisa dilewati dengan berjalan kaki.', 'Air di sekitar Dodola sangat jernih, sehingga terumbu karang terlihat dari permukaan.'],
+  bacan:['Pulau Bacan di Halmahera Selatan adalah pusat Kesultanan Bacan, salah satu dari empat kerajaan Maluku Kie Raha.', 'Bacan terkenal dengan batu bacan, batu akik hijau yang banyak dicari kolektor.']
+};
+var BUKU_EN = {
+  oranje:['Fort Oranje was built by the Dutch in 1607 in Ternate, on the site of an older fort. Before Batavia existed, it was the seat of the VOC in the Indies, and the first Governor-General, Pieter Both, worked here.', 'It became the VOC headquarters because Maluku was then the only source of cloves in the world.'],
+  masjid:['The Sultan of Ternate Mosque is the royal mosque standing near the Kedaton. Its stacked roof is typical of old mosques in the archipelago, and it is still used for royal ceremonies today.', 'Ternate is one of the oldest Islamic kingdoms in eastern Indonesia.'],
+  kedaton:['The Kedaton is the palace of the Sultan of Ternate, built in the early 19th century. Part of it is now a museum holding the sultan\'s crown, weapons and royal heirlooms.', 'Ternate, Tidore, Jailolo and Bacan are called Maluku Kie Raha, meaning the four mountains or four kingdoms of Maluku.'],
+  tolukko:['Fort Tolukko was built by the Portuguese around 1540 on a small hill by the shore of Ternate, then repaired by the Dutch in the early 17th century. It is small, but well placed to watch ships in the strait.', 'From the fort you can see across the sea towards Halmahera.'],
+  kastela:['The Portuguese began building Fort Kastela in 1522. Sultan Khairun was murdered here in 1570. His son, Sultan Baabullah, then besieged the fort for five years until the Portuguese surrendered and left Ternate in 1575.', 'Baabullah\'s victory made Ternate one of the strongest sultanates in eastern Indonesia.'],
+  angus:['Batu Angus is a field of black rock formed by lava from Mount Gamalama. The rough dark stones look burnt, which is how the place got its name, "burnt stone".', 'Lava that cools quickly on the surface leaves porous rock with sharp edges.'],
+  tolire:['Lake Tolire Besar lies at the foot of Mount Gamalama, surrounded by steep cliffs. According to folklore, it formed when a village sank because of a curse.', 'Many visitors throw stones into the lake from the cliff, and it is said they never reach the water.'],
+  sulamadaha:['Sulamadaha Beach in north Ternate is famous for its black sand and very clear water. Nearby is a calm little bay where people swim and watch fish.', 'Hiri Island can be seen across the strait from this beach.'],
+  gamalama:['Mount Gamalama is an active volcano about 1,715 metres high. The island of Ternate is really the volcano itself, and its people live in a ring around its foot.', 'Volcanic soil on Gamalama\'s slopes is very fertile for cloves and nutmeg.'],
+  maitara:['Maitara is a small island between Ternate and Tidore, with white sand beaches and coral reefs.', 'The view of Maitara with Tidore behind it once appeared on the Indonesian 1,000 rupiah banknote.'],
+  tahula:['Fort Tahula in Soasio, Tidore, was built by the Spanish in the early 17th century on a coral hill. It was part of the struggle between Spain, Portugal and the Netherlands for Maluku\'s spices.', 'Tidore was Ternate\'s rival and neighbour for centuries.'],
+  kiematubu:['Kie Matubu is the volcano that forms the island of Tidore, more than 1,700 metres high. In the Tidore language, "kie" means mountain.', 'The summit of Kie Matubu is often covered in cloud during the day.'],
+  sasadu:['The sasadu is the traditional house of the Sahu people in Jailolo, West Halmahera. It is open with no walls and is used for meetings and feasts, such as harvest celebrations.', 'The roof is built low, so everyone who enters must bow as a sign of respect.'],
+  sofifi:['Sofifi on Halmahera is the capital of North Maluku province. The provincial government moved there from Ternate in 2010.', 'From Ternate, Sofifi can be reached by speedboat in under an hour.'],
+  makian:['Makian is a volcanic island south of Ternate. Together with Ternate, Tidore, Moti and Bacan, it was one of the original clove islands of the world.', 'Makian\'s volcano erupted strongly in 1988 and its people had to be evacuated.'],
+  morotai:['Morotai became a major Allied base in World War II after it was captured in 1944, under General Douglas MacArthur. Remains of planes, ships and vehicles can still be found there.', 'A Japanese soldier, Teruo Nakamura, hid in Morotai\'s forest until 1974 because he did not know the war had ended.'],
+  dodola:['Dodola in Morotai is made of two islands, Dodola Besar and Dodola Kecil. At low tide they are joined by a path of white sand you can walk across.', 'The water around Dodola is so clear that the reef can be seen from the surface.'],
+  bacan:['Bacan Island in South Halmahera was the seat of the Bacan Sultanate, one of the four kingdoms of Maluku Kie Raha.', 'Bacan is famous for batu bacan, a green gemstone prized by collectors.']
+};
+var BICARA_EN = {
+  umum:['Welcome, sailor. Be careful if you sail far, the waves of the Maluku Sea can rise suddenly.', 'Long ago, ships from Europe, Arabia and China came here just to find cloves and nutmeg.', 'If you want to know the history of these islands, visit the forts and the palace. It is all written in the Spice Book.'],
+  nelayan:['When the western sky turns dark, head for shore. Storms here come very fast.', 'Follow the drum when you paddle. Your boat will go much faster.', 'The sea is calm at night, but don\'t forget your lantern.', 'Spices floating at sea can be picked up. Good for decorating your boat.'],
+  anak:['Have you been to Lake Tolire? They say a stone thrown there never reaches the water!', 'I want to be a kora-kora rower when I grow up!', 'Run up the hill, from there you can see all the islands.', 'There are lots of old warplane wrecks on Morotai, you know.'],
+  pedagang:['Cloves from Ternate and Makian are the cheapest. Take them to Bacan or Morotai, the price is high there.', 'Nutmeg is cheaper on Halmahera and Bacan. People in Ternate pay a lot for nutmeg.', 'Prices change every day. A smart trader always compares first.']
+};
+var bukuDibuka = null;
+function buatBuku(){
+  var sudah = baca('korakora-kunjung', {}), dilihat = baca('korakora-bukudilihat', {}), d = $('bukuDaftar'), n = 0;
+  d.textContent = ''; $('bukuIsi').hidden = true; d.hidden = false;
+  TEMPAT.forEach(function(T){
+    var buka = !!sudah[T.id]; if(buka) n++;
+    var b = document.createElement('button'); b.className = buka ? (dilihat[T.id] ? '' : 'baru') : 'kunci';
+    var j = document.createElement('b'); j.textContent = buka ? T.nama : 'Halaman terkunci';
+    var k = document.createElement('small'); k.textContent = buka ? (T.sub || (dilihat[T.id] ? 'Baca lagi' : 'Halaman baru')) : 'Singgahi di mode Jelajah';
+    b.appendChild(j); b.appendChild(k);
+    if(buka) b.addEventListener('click', function(){ bacaBuku(T); }); else b.setAttribute('aria-disabled', 'true');
+    d.appendChild(b);
+  });
+  $('bukuJumlah').textContent = n + ' dari ' + TEMPAT.length + ' halaman terbuka. Singgahi tempat bersejarah di mode Jelajah untuk membuka halaman baru.';
+  $('bukuBatang').style.width = Math.round(n/TEMPAT.length*100) + '%';
+}
+function bacaBuku(T){
+  var isi = (BAHASA === 'en' && BUKU_EN[T.id]) || BUKU[T.id] || [T.kisah || '', ''];
+  $('bukuJudul').textContent = T.nama; $('bukuSub').textContent = T.sub || ''; $('bukuSub').hidden = !T.sub;
+  $('bukuTeks').textContent = isi[0]; $('bukuTahu').textContent = isi[1] ? (BAHASA === 'en' ? 'Did you know? ' : 'Tahukah kamu? ') + isi[1] : ''; $('bukuTahu').hidden = !isi[1];
+  $('bukuIsi').hidden = false; $('bukuDaftar').hidden = true;
+  var dilihat = baca('korakora-bukudilihat', {}); dilihat[T.id] = 1; simpan('korakora-bukudilihat', dilihat);
+  $('bukuLayar').scrollTop = 0;
+}
+$('bukuKembali').addEventListener('click', buatBuku);
+/* website: bisa dipasang seperti aplikasi dan dibuka tanpa internet */
+var mintaPasang = null;
+if(!(window.claude && window.claude.use) && location.protocol === 'https:' && 'serviceWorker' in navigator){
+  var lm = document.createElement('link'); lm.rel = 'manifest'; lm.href = '/manifest.webmanifest'; document.head.appendChild(lm);
+  var lt = document.createElement('meta'); lt.name = 'theme-color'; lt.content = '#04212c'; document.head.appendChild(lt);
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); mintaPasang = e; $('pasangApp').hidden = false; });
+  window.addEventListener('appinstalled', function(){ $('pasangApp').hidden = true; mintaPasang = null; });
+}
+$('pasangApp').addEventListener('click', function(){ if(!mintaPasang) return; mintaPasang.prompt(); mintaPasang.userChoice.then(function(){ mintaPasang = null; $('pasangApp').hidden = true; }); });
+$('tombolBahasa').addEventListener('click', function(){ simpan('korakora-bahasa', BAHASA === 'en' ? 'id' : 'en'); location.reload(); });
+if(baca('korakora-bahasa', 'id') === 'en') $('tombolBahasa').textContent = 'Language: English';
 
 /* ---------- Nama tim dan warna ---------- */
 $('nama').value = profil.nama || '';
@@ -2663,10 +2912,12 @@ document.querySelectorAll('.tingkat button').forEach(function(b){ b.addEventList
 /* ---------- Putaran utama ---------- */
 var notEl = []; for(var n=0;n<5;n++){ var el = document.createElement('div'); el.className = 'not'; $('irama').appendChild(el); notEl.push(el); }
 var lebarIrama = 0, potret = false, rasio = 0, skalaRes = 1, pantau = {n:0, t:0};
+/* efek yang boleh dimatikan otomatis bila HP kewalahan */
+var OTO = {pasca:true, bayang:true, rumput:1, lambat:0};
 function ukuran(){
   W = app.clientWidth || 1; H = app.clientHeight || 1;
   var dpr = window.devicePixelRatio || 1, berduaR = P.length > 1 && mode !== 'menu';
-  var dasar = GRAFIK === 'tinggi' && !berduaR ? Math.min(dpr, 1.5) : Math.min(dpr, 1);
+  var dasar = GRAFIK === 'tinggi' && !berduaR ? Math.min(dpr, HP ? 1.2 : 1.5) : Math.min(dpr, 1);
   if(GRAFIK === 'ringan') dasar *= 0.78; if(berduaR) dasar *= 0.85;
   var r = Math.round(dasar*skalaRes*100)/100;
   if(r !== rasio){ rasio = r; renderer.setPixelRatio(r); }
@@ -2678,7 +2929,7 @@ function aturGrafik(g, manual){
   GRAFIK = g; MUTU.value = NILAI_MUTU[g]; simpan('korakora-mutu', g); if(manual) ukurFps.manual = true;
   $('tombolGrafik').textContent = 'Grafik: ' + g;
   scene.traverse(function(o){ if(o.material && o.material.customProgramCacheKey) o.material.needsUpdate = true; });
-  rasio = 0; skalaRes = 1; ukuran(); bangunUlang = true;
+  rasio = 0; skalaRes = 1; OTO.pasca = OTO.bayang = true; OTO.rumput = 1; OTO.lambat = 0; ukuran(); bangunUlang = true;
   if(mode === 'menu') terapkanBahan();
 }
 var bangunUlang = false;
@@ -2703,10 +2954,16 @@ function pantauKelancaran(dt){
   pantau.n++; pantau.t += dt;
   if(pantau.t < 2) return;
   var fps = pantau.n/pantau.t; pantau.n = 0; pantau.t = 0;
-  var lama = skalaRes;
-  if(fps < 45 && skalaRes > 0.62) skalaRes = Math.max(0.62, skalaRes*0.86);
+  var lama = skalaRes, lantai = 0.55;
+  if(fps < 45 && skalaRes > lantai) skalaRes = Math.max(lantai, skalaRes*0.86);
   else if(fps > 56 && skalaRes < 1) skalaRes = Math.min(1, skalaRes*1.08);
   if(skalaRes !== lama) ukuran();
+  /* resolusi sudah paling rendah tapi masih di bawah 30 fps: matikan efek berat satu per satu, tanpa mengubah pilihan grafik */
+  if(fps < 30 && skalaRes <= lantai + 0.01 && mode === 'main'){
+    if(++OTO.lambat >= 2){ OTO.lambat = 0;
+      if(OTO.pasca){ OTO.pasca = false; } else if(OTO.bayang){ OTO.bayang = false; } else if(OTO.rumput > 0.6){ OTO.rumput = 0.6; if(DJ && DJ.rumputT !== undefined) DJ.rumputT = 99; }
+    }
+  } else OTO.lambat = 0;
 }
 var penunjuk = {nyala:baca('korakora-fps', false) === true, n:0, t:0};
 function tulisFpsTombol(){ $('tombolFps').textContent = 'Penunjuk FPS: ' + (penunjuk.nyala ? 'nyala' : 'mati'); $('fps').hidden = !penunjuk.nyala; }
@@ -2715,7 +2972,7 @@ tulisFpsTombol();
 function hitungFps(dt){
   if(!penunjuk.nyala) return;
   penunjuk.n++; penunjuk.t += dt;
-  if(penunjuk.t >= 0.5){ $('fps').textContent = Math.round(penunjuk.n/penunjuk.t) + ' FPS \u00b7 ' + GRAFIK + ' \u00b7 resolusi ' + Math.round(skalaRes*100) + '%'; penunjuk.n = 0; penunjuk.t = 0; }
+  if(penunjuk.t >= 0.5){ $('fps').textContent = Math.round(penunjuk.n/penunjuk.t) + ' FPS \u00b7 ' + GRAFIK + ' \u00b7 resolusi ' + Math.round(skalaRes*100) + '%' + (OTO.pasca ? '' : ' \u00b7 tanpa sinar') + (OTO.bayang ? '' : ' \u00b7 tanpa bayangan'); penunjuk.n = 0; penunjuk.t = 0; }
 }
 /* tiap balapan diukur. Kalau masih tersendat, grafik turun satu tingkat dan berlaku di balapan berikutnya */
 function cekFps(){
@@ -2977,7 +3234,7 @@ function aturPetunjukPC(){
 }
 function bingkai(){
   requestAnimationFrame(bingkai);
-  aturPetunjukPC();
+  aturPetunjukPC(); suasanaJ();
   var kini = performance.now()/1000, dt = Math.min(0.1, kini - lalu), dtHias = 0; lalu = kini;
   if(mode !== 'rehat'){
     tDunia += dt; dtHias = dt;
@@ -3529,7 +3786,7 @@ function buatPetakRumput(ix, iz){
   if(!petakAdaPulau(x0, z0, RUMPUT_UK)) return kp;
   var n = nodeUntuk(x0 + RUMPUT_UK/2, z0 + RUMPUT_UK/2); if(!n) return null;
   kp.node = n.k;
-  var rng = rngUbin(ix + 7777, iz - 3333), jumlah = GRAFIK === 'tinggi' ? 5600 : GRAFIK === 'hemat' ? 2800 : 1200, isi = [], bunga = [], c = [0,0,0];
+  var rng = rngUbin(ix + 7777, iz - 3333), jumlah = GRAFIK === 'tinggi' ? (HP ? 3800 : 5600) : GRAFIK === 'hemat' ? 2800 : 1200, isi = [], bunga = [], c = [0,0,0];
   var rumah = rumahDekatDaftar(x0, z0, RUMPUT_UK), B = (DJ.bangunan || []).filter(function(b){ return Math.abs(b.x - x0 - 32) < b.r + 40 && Math.abs(b.z - z0 - 32) < b.r + 40; });
   for(var i=0;i<jumlah;i++){
     var x = x0 + rng()*RUMPUT_UK, z = z0 + rng()*RUMPUT_UK, h = tinggiNode(n, x, z);
@@ -3554,7 +3811,7 @@ function buatPetakRumput(ix, iz){
   return kp;
 }
 function aturRumput(px, pz){
-  var R = GRAFIK === 'tinggi' ? 62 : GRAFIK === 'hemat' ? 44 : 28, P = DJ.rumput || (DJ.rumput = {}), ada = {}, calon = [];
+  var R = (GRAFIK === 'tinggi' ? 62 : GRAFIK === 'hemat' ? 44 : 28)*OTO.rumput, P = DJ.rumput || (DJ.rumput = {}), ada = {}, calon = [];
   RUMPUT_UNI.batas.value = R;
   var i0 = Math.floor((px - R)/RUMPUT_UK), i1 = Math.floor((px + R)/RUMPUT_UK), j0 = Math.floor((pz - R)/RUMPUT_UK), j1 = Math.floor((pz + R)/RUMPUT_UK);
   for(var i=i0;i<=i1;i++) for(var j=j0;j<=j1;j++){
@@ -3573,10 +3830,10 @@ function aturRumput(px, pz){
 var PASCA = null;
 function mutuCahaya(){ return GRAFIK === 'tinggi' ? 2 : GRAFIK === 'hemat' ? 1 : 0; }
 function aturBayangan(nyala){
-  var m = mutuCahaya(), mau = !!(nyala && m > 0);
+  var m = mutuCahaya(), mau = !!(nyala && m > 0 && OTO.bayang);
   if(matahari.castShadow !== mau){ matahari.castShadow = mau; }
   if(mau){
-    var uk = m === 2 ? 2048 : 1024;
+    var uk = m === 2 && !HP ? 2048 : 1024;
     if(matahari.shadow.mapSize.x !== uk){ matahari.shadow.mapSize.set(uk, uk); if(matahari.shadow.map){ matahari.shadow.map.dispose(); matahari.shadow.map = null; } }
     var R = m === 2 ? 70 : 48, kb = matahari.shadow.camera;
     if(kb.right !== R){ kb.left = -R; kb.right = R; kb.top = R; kb.bottom = -R; kb.near = 1; kb.far = 1200; kb.updateProjectionMatrix(); }
@@ -3630,8 +3887,9 @@ function aturCahayaRuang(dt){
   DJ.dalamC = (DJ.dalamC || 0) + (dalam - (DJ.dalamC || 0))*Math.min(1, dt*3);
   var t = DJ.dalamC, dasar = DJ.dasarCahaya || [matahari.intensity, hemi.intensity];
   matahari.intensity = dasar[0]*(1 - 0.55*t); hemi.intensity = dasar[1]*(1 - 0.25*t);
-  lampuDalam.intensity = 1.3*t;
+  lampuDalam.intensity = Math.max(1.3*t, WJ.lentera || 0);
   if(J && J.kaki) lampuDalam.position.set(J.kaki.x - O.x, J.kaki.y + 2.6, J.kaki.z - O.z);
+  else if(J) lampuDalam.position.set(J.x - O.x, 3.2, J.z - O.z);
 }
 
 /* ---------- tumbuhan dan batu yang lebih nyata: tekstur daun, kulit kayu, pelepah kelapa ---------- */
@@ -4328,7 +4586,7 @@ function tinggalkanJelajah(){
   renderer.autoClear = true;
   pelampung.visible = true; finis.visible = true; if(lawan) lawan.g.visible = true;
   labelJ.forEach(function(l){ l.hidden = true; });
-  if(J){ J.kaki = null; J.misi = null; if(J.ruang) aturRuang(); } if(pejalan) pejalan.g.visible = false; if(penandaJ){ penandaJ.g.visible = false; penandaJ.lanjut.visible = false; } $('aksiJ').hidden = true; $('misiJ').hidden = true;
+  if(J){ J.kaki = null; J.misi = null; if(J.ruang) aturRuang(); } if(pejalan) pejalan.g.visible = false; if(typeof bersihkanPenduduk === 'function') bersihkanPenduduk(); if(WJ.hujan) WJ.hujan.visible = false; if(penandaJ){ penandaJ.g.visible = false; penandaJ.lanjut.visible = false; } $('aksiJ').hidden = true; $('misiJ').hidden = true;
   var rj = ruangJ || serverJ; if(rj){ rj.presence({j:null}).catch(function(){}); }
   peerJ = {};
 }
@@ -4429,7 +4687,9 @@ function langkahJelajah(dt){
   J.aksiT = (J.aksiT || 0) + dt;
   if(J.aksiT > 0.25){
     J.aksiT = 0; var ak = $('aksiJ');
-    if(J.kaki){ J.dekatPerahu = Math.hypot(J.kaki.x - J.x, J.kaki.z - J.z) < 110; ak.hidden = !J.dekatPerahu; tulis(ak, 'Naik perahu'); }
+    J.dekatOrang = J.kaki ? orangTerdekat(J.kaki, 3.2) : null;
+    if(J.kaki && J.dekatOrang){ ak.hidden = false; tulis(ak, 'Bicara dengan ' + J.dekatOrang.nama); }
+    else if(J.kaki){ J.dekatPerahu = Math.hypot(J.kaki.x - J.x, J.kaki.z - J.z) < 110; ak.hidden = !J.dekatPerahu; tulis(ak, 'Naik perahu'); }
     else { var bisa = S.v < 6 && !!cariDarat(); ak.hidden = !bisa; tulis(ak, 'Turun ke darat'); }
   }
   /* tempat terkenal di dekat pemain */
@@ -4443,6 +4703,7 @@ function langkahJelajah(dt){
     if(lokasi !== J.lokasi && !J.ruang){ J.lokasi = lokasi; tulis($('lokasiJ'), lokasi); }
     if(dekat && !J.kunjung[dekat.id]){
       J.kunjung[dekat.id] = 1; tampilKisah(dekat);
+      if(!baca('korakora-kunjung', {})[dekat.id]) setTimeout(function(){ kabar('Halaman baru di Buku Rempah!', 2.2); }, 400);
       var semua = baca('korakora-kunjung', {}); semua[dekat.id] = 1; simpan('korakora-kunjung', semua);
       if(Object.keys(semua).length >= 10) dapat('pelaut');
     }
@@ -4478,6 +4739,7 @@ function gerakJelajah(dt){
   if(DJ.aturT > 0.2){ DJ.aturT = 0; aturMedan(pj.x, pj.z, J.kaki ? J.kaki.y : J.cam ? J.cam.y : 10); aturUbin(pj.x, pj.z); }
   DJ.rumputT = (DJ.rumputT || 0) + dt; if(DJ.rumputT > 0.12){ DJ.rumputT = 0; aturRumput(pj.x, pj.z); }
   RUMPUT_UNI.waktu.value = tDunia; ANGIN_V.value = tDunia;
+  siklusJelajah(dt); gerakPenduduk(dt);
   aturBayangan(true); aturCahayaRuang(dt);
   kerjakanAntrian();
   var f = majuJ(J.h);
@@ -4557,7 +4819,7 @@ function gambarJelajah(dtHias){
   airUni.tepiAir.value.set(air.position.x, air.position.z, 220*air.scale.x);
   airUni.t.value = tDunia; langit.material.uniforms.waktu.value = tDunia;
   var pj = posJ(); letakkanMatahari(pj.x - O.x, J.kaki ? J.kaki.y : 0, pj.z - O.z);
-  var mc = mutuCahaya(), pasca = mc > 0 ? siapkanPasca() : null;
+  var mc = mutuCahaya(), pasca = mc > 0 && OTO.pasca ? siapkanPasca() : null;
   if(pasca){ renderer.getDrawingBufferSize(pasca.uk);
     if(pasca.rt.width !== pasca.uk.x || pasca.rt.height !== pasca.uk.y){ pasca.rt.setSize(pasca.uk.x, pasca.uk.y); pasca.rtS.setSize(Math.ceil(pasca.uk.x/2), Math.ceil(pasca.uk.y/2)); }
     renderer.setRenderTarget(pasca.rt); }
@@ -4600,7 +4862,7 @@ function gambarLabel(){
     e.style.transform = 'translate(' + Math.round((vBot.x*0.5+0.5)*W) + 'px,' + Math.round((-vBot.y*0.5+0.5)*H) + 'px) translate(-50%,-100%)';
   });
   var n = Object.keys(peerJ).length;
-  tulis($('onlineJ'), ruangJ ? 'Online ' + (n+1) : 'Offline · bot');
+  tulis($('onlineJ'), (ruangJ ? 'Online ' + (n+1) : 'Offline · bot') + ' \u00b7 ' + jamTeks() + ' ' + NAMA_CUACA_J[WJ.cuaca]);
 }
 /* ---------- peta kecil ---------- */
 var miniT = 0;
@@ -4896,7 +5158,7 @@ function naikPerahu(diam){
   aturTampilanKaki();
   if(!diam){ kabar('Kembali ke perahu. Ikuti irama tifa!', 2); if(ac) nada(200,320,0.15,0.2,0,'triangle'); }
 }
-function aksiJelajah(){ if(!J || mode !== 'main') return; if(J.kaki){ if(J.dekatPerahu) naikPerahu(); } else turunKeDarat(); }
+function aksiJelajah(){ if(!J || mode !== 'main') return; if(J.kaki){ if(J.dekatOrang) bukaBicara(J.dekatOrang); else if(J.dekatPerahu) naikPerahu(); } else turunKeDarat(); }
 function aturTampilanKaki(){
   var main = layarKini === 'main' && dunia && dunia.jelajah && J, jalan = !!(main && J.kaki);
   if(main) $('kendali').hidden = jalan;
@@ -4991,6 +5253,228 @@ function aturUlangKamera(){ if(!J) return; J.orbY = 0; J.orbP = 0; J.zoom = 1; i
   cv.addEventListener('contextmenu', function(e){ if(aktif()) e.preventDefault(); });
   window.addEventListener('keydown', function(e){ if(!aktif()) return; if(e.code === 'KeyQ') putarKamera(60, 0); if(e.code === 'KeyC') putarKamera(-60, 0); if(e.code === 'KeyR') aturUlangKamera(); });
 })();
+
+/* ---------- siang, malam, dan cuaca di mode Jelajah ----------
+   Satu jam di game = 45 detik. Cuaca berganti tiap 3 sampai 7 menit. */
+var WJ = {jam:8, cuaca:'cerah', w:0, ganti:240, hujan:null, kilat:0, kilatT:12, lentera:0, siang:1};
+var CUACA_J = {cerah:0, mendung:0.45, hujan:0.8, badai:1};
+var NAMA_CUACA_J = {cerah:'Cerah', mendung:'Mendung', hujan:'Hujan', badai:'Badai'};
+var WJW = {atasH:new THREE.Color(0x2f8fcf), atasS:new THREE.Color(0x55508f), atasM:new THREE.Color(0x040a1c), abu:new THREE.Color(0x4f6270),
+  kabutH:new THREE.Color(0xc4d8df), kabutS:new THREE.Color(0xf2b48a), kabutM:new THREE.Color(0x0b1525), kabutA:new THREE.Color(0x8ea3ab),
+  suryaH:new THREE.Color(0xffe2b8), suryaS:new THREE.Color(0xffa860), bulan:new THREE.Color(0x9fb4e0),
+  hemiH:new THREE.Color(0xd6e6ff), hemiS:new THREE.Color(0xffd9c4), hemiM:new THREE.Color(0x5f6fa8), tmp:new THREE.Color(), tmp2:new THREE.Color()};
+function jamTeks(){ var j = Math.floor(WJ.jam), m = Math.floor((WJ.jam - j)*60/15)*15; return (j < 10 ? '0' : '') + j + '.' + (m < 10 ? '0' : '') + m; }
+function halus01(a, b, x){ var t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); }
+function siklusJelajah(dt){
+  WJ.jam = (WJ.jam + dt/45) % 24;
+  WJ.ganti -= dt;
+  if(WJ.ganti <= 0){ var u = Math.random(); WJ.cuaca = u < 0.45 ? 'cerah' : u < 0.7 ? 'mendung' : u < 0.9 ? 'hujan' : 'badai'; WJ.ganti = 180 + Math.random()*240;
+    if(WJ.cuaca === 'badai') kabar('Badai mendekat! Hati-hati di laut', 2.5); else if(WJ.cuaca === 'hujan') kabar('Hujan turun', 1.8); }
+  WJ.w += (CUACA_J[WJ.cuaca] - WJ.w)*Math.min(1, dt/12);
+  var w = WJ.w, a = (WJ.jam - 6)/12*Math.PI, el = Math.sin(a);
+  var siang = halus01(-0.12, 0.16, el), senja = Math.max(0, 1 - Math.abs(el + 0.02)/0.32)*(1 - w*0.7), malam = 1 - siang;
+  WJ.siang = siang;
+  /* arah cahaya: matahari di siang hari, bulan di malam hari */
+  if(el > -0.06) ARAH_SURYA.set(Math.cos(a), Math.max(0.07, el*0.92), -0.42).normalize();
+  else { var a2 = a - Math.PI; ARAH_SURYA.set(Math.cos(a2), Math.max(0.18, Math.sin(a2)*0.8), 0.35).normalize(); }
+  var C = WJW, atas = C.tmp.copy(C.atasM).lerp(C.atasH, siang).lerp(C.atasS, senja*0.8);
+  atas.lerp(C.tmp2.copy(C.abu).multiplyScalar(0.2 + 0.8*siang), w*0.75);
+  langit.material.uniforms.atas.value.copy(atas); airUni.langitAtas.value.copy(atas);
+  var kab = C.tmp.copy(C.kabutM).lerp(C.kabutH, siang).lerp(C.kabutS, senja*0.75).lerp(C.tmp2.copy(C.kabutA).multiplyScalar(0.18 + 0.82*siang), w*0.8);
+  KABUT.copy(kab); scene.fog.color.copy(kab);
+  var jauh = 42000 - 34000*halus01(0.45, 0.85, w) - 4500*halus01(0.9, 1, w), dekat = 1800 - 1350*halus01(0.45, 0.9, w);
+  scene.fog.near = dekat; scene.fog.far = jauh; airUni.dekat.value = dekat; airUni.jauhnya.value = jauh;
+  var siangSurya = el > -0.06;
+  if(siangSurya){ matahari.color.copy(C.suryaH).lerp(C.suryaS, senja); WARNA_SURYA.copy(matahari.color); }
+  else { matahari.color.copy(C.bulan); WARNA_SURYA.set(0xdfe8ff); }
+  var kuatS = siangSurya ? 0.95*Math.max(0.08, siang)*(1 - 0.72*w) : 0.24*(1 - 0.65*w);
+  hemi.color.copy(C.hemiM).lerp(C.hemiH, siang).lerp(C.hemiS, senja*0.6);
+  var kuatH = 0.78*(0.32 + 0.68*siang)*(1 - 0.3*w);
+  /* kilat saat badai */
+  if(WJ.cuaca === 'badai' && w > 0.85){ WJ.kilatT -= dt; if(WJ.kilatT <= 0){ WJ.kilatT = 5 + Math.random()*10; WJ.kilat = 1; guntur(); } }
+  WJ.kilat = Math.max(0, WJ.kilat - dt*4); kuatH += WJ.kilat*1.4*(Math.random() < 0.5 ? 1 : 0.5);
+  DJ.dasarCahaya = [kuatS, kuatH];
+  SURYA.value = siangSurya ? (1 - w)*Math.max(0.15, siang) : 0.55*(1 - w);
+  AWAN.value = 0.42 + 0.5*w; MALAM.value = malam*(1 - w*0.9);
+  var g0 = PETA.laut.gelap, t0 = PETA.laut.terang, gm = [0.004, 0.025, 0.06], tm = [0.02, 0.09, 0.15], redup = 1 - 0.35*w;
+  airUni.gelap.value.set((gm[0] + (g0[0]-gm[0])*siang)*redup, (gm[1] + (g0[1]-gm[1])*siang)*redup, (gm[2] + (g0[2]-gm[2])*siang)*redup);
+  airUni.terang.value.set((tm[0] + (t0[0]-tm[0])*siang)*redup, (tm[1] + (t0[1]-tm[1])*siang)*redup, (tm[2] + (t0[2]-tm[2])*siang)*redup);
+  DJ.lautJauh.material.color.setRGB(airUni.gelap.value.x, airUni.gelap.value.y, airUni.gelap.value.z).lerp(atas, 0.42); airUni.warnaJauh.value.copy(DJ.lautJauh.material.color);
+  WJ.lentera = 1.1*halus01(0.3, 0.8, malam);
+  hujanJelajah(dt, halus01(0.6, 0.85, w));
+}
+function hujanJelajah(dt, kuat){
+  var N = GRAFIK === 'tinggi' ? 700 : GRAFIK === 'hemat' ? 420 : 160;
+  if(!WJ.hujan){
+    if(kuat < 0.02) return;
+    var pos = new Float32Array(N*6);
+    for(var i=0;i<N;i++){ var x = (Math.random()-0.5)*70, y = Math.random()*40, z = (Math.random()-0.5)*70; pos.set([x, y, z, x + 0.15, y - 1.1, z], i*6); }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    WJ.hujan = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:0xcfe3f0, transparent:true, opacity:0, fog:false}));
+    WJ.hujan.frustumCulled = false; scene.add(WJ.hujan);
+  }
+  var h = WJ.hujan; h.visible = kuat > 0.02 && !(J && J.ruang); if(!h.visible) return;
+  h.material.opacity = 0.45*kuat;
+  var p = h.geometry.attributes.position.array, jatuh = (22 + 8*kuat)*dt, angin = WJ.cuaca === 'badai' ? 6*dt : 1.2*dt;
+  for(var j=0;j<p.length;j+=6){ p[j+1] -= jatuh; p[j+4] -= jatuh; p[j] += angin; p[j+3] += angin; if(p[j+1] < 0){ var y = 38 + Math.random()*4, x = (Math.random()-0.5)*70; p[j] = x; p[j+3] = x + 0.15 + (WJ.cuaca === 'badai' ? 0.5 : 0); p[j+1] = y; p[j+4] = y - 1.1; } }
+  h.geometry.attributes.position.needsUpdate = true;
+  h.position.set(Math.round(camera.position.x), camera.position.y - 20, Math.round(camera.position.z));
+}
+
+/* ---------- suara suasana: ombak, hujan, angin, burung, jangkrik, guntur ---------- */
+var SJ = null;
+function siapkanSuasana(){
+  if(SJ || !ac) return SJ;
+  try{
+    var buf = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate), d = buf.getChannelData(0), b = 0;
+    for(var i=0;i<d.length;i++){ b = 0.97*b + 0.03*(Math.random()*2 - 1); d[i] = (Math.random()*2 - 1)*0.6 + b*4; }
+    var induk = ac.createGain(); induk.gain.value = 0; induk.connect(ac.destination);
+    function jalur(jenis, frek, q){ var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = 0.7 + Math.random()*0.6;
+      var f = ac.createBiquadFilter(); f.type = jenis; f.frequency.value = frek; f.Q.value = q || 0.7; var g = ac.createGain(); g.gain.value = 0;
+      s.connect(f); f.connect(g); g.connect(induk); s.start(); return g; }
+    SJ = {induk:induk, ombak:jalur('lowpass', 480), hujan:jalur('highpass', 1600), angin:jalur('bandpass', 380, 0.6), burungT:3, jangkrikT:1};
+  }catch(e){ SJ = null; }
+  return SJ;
+}
+function suasanaJ(){
+  var aktif = !!(ac && !bisu && mode === 'main' && dunia && dunia.jelajah && J);
+  if(!aktif){ if(SJ) SJ.induk.gain.setTargetAtTime(0, ac.currentTime, 0.3); return; }
+  var S2 = siapkanSuasana(); if(!S2) return;
+  var t = ac.currentTime, dt = 1/60, hujan = halus01(0.6, 0.85, WJ.w), dalam = J.ruang ? 0.35 : 1;
+  S2.induk.gain.setTargetAtTime(0.9*dalam, t, 0.4);
+  var diLaut = !J.kaki, gelombang = 0.5 + 0.5*Math.sin(tDunia*0.45) * Math.sin(tDunia*0.21 + 1);
+  S2.ombak.gain.setTargetAtTime((diLaut ? 0.06 : 0.025)*(0.5 + 0.7*gelombang)*(1 + WJ.w), t, 0.3);
+  S2.hujan.gain.setTargetAtTime(0.11*hujan, t, 0.5);
+  S2.angin.gain.setTargetAtTime(0.012 + 0.07*Math.max(0, WJ.w - 0.4), t, 0.6);
+  S2.burungT -= dt; S2.jangkrikT -= dt;
+  if(S2.burungT <= 0){ S2.burungT = 2 + Math.random()*5;
+    if(WJ.siang > 0.6 && hujan < 0.2 && J.kaki && !J.ruang){ var f0 = 2200 + Math.random()*1600, n = 2 + (Math.random()*3|0);
+      for(var i=0;i<n;i++) nada(f0, f0*(1.15 + Math.random()*0.3), 0.07, 0.018, t + i*0.11, 'sine', S2.induk); } }
+  if(S2.jangkrikT <= 0){ S2.jangkrikT = 0.9 + Math.random()*0.6;
+    if(WJ.siang < 0.3 && J.kaki && hujan < 0.3) for(var k=0;k<3;k++) nada(4300, 4250, 0.035, 0.008, t + k*0.06, 'square', S2.induk); }
+}
+function guntur(){
+  if(!ac || bisu || !desis) return;
+  var tunda = 0.4 + Math.random()*1.6;
+  setTimeout(function(){ if(!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = desis; s.loop = true; s.playbackRate.value = 0.35; f.type = 'lowpass'; f.frequency.value = 170;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 2.6);
+    s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t); s.stop(t + 2.7); }, tunda*1000);
+}
+
+/* ---------- penduduk yang bisa diajak bicara ---------- */
+var NAMA_PERAN = {tetua:['Kakek Ahmad','Tete Sahrul','Nenek Salma','Kakek Yusuf'], pedagang:['Ibu Halimah','Pak Ali','Mama Ani','Om Jafar'], nelayan:['Om Udin','Pak Hamid','Bapak Rusdi','Kak Fitri'], anak:['Dodi','Nona Rina','Ical','Putri']};
+var PERAN = {tetua:'Tetua kampung', pedagang:'Pedagang rempah', nelayan:'Nelayan', anak:'Anak kampung'};
+var BAJU_ORANG = [[0xe7e2d2,0x8a1f1f],[0x2f5d9b,0xf3fbf6],[0x3f9a3a,0xf0dc4a],[0x9a45ab,0xffd27a],[0xd9822b,0x3b2a1e],[0x2b2f38,0xe0503a],[0xf0f0ea,0x27c0b8]];
+var PDD = {orang:[], kunci:'', cekT:0};
+function orangTerdekat(K, r){ var t = null, jd = r; PDD.orang.forEach(function(o){ var d = Math.hypot(o.x - K.x, o.z - K.z); if(d < jd){ jd = d; t = o; } }); return t; }
+function bersihkanPenduduk(){ PDD.orang.forEach(function(o){ bongkar(o.p.g); }); PDD.orang = []; PDD.kunci = ''; }
+function gerakPenduduk(dt){
+  if(!J) return;
+  if(!J.kaki){ if(PDD.orang.length) bersihkanPenduduk(); return; }
+  var K = J.kaki, O = DJ.O;
+  PDD.cekT -= dt;
+  if(PDD.cekT <= 0){ PDD.cekT = 1;
+    var kx = Math.round(K.x/260), kz = Math.round(K.z/260), kunci = kx + ',' + kz;
+    if(kunci !== PDD.kunci){ bersihkanPenduduk(); PDD.kunci = kunci;
+      var rng = benih(Math.abs(kx*7919 + kz*104729) % 2147483647 + 11), jumlah = GRAFIK === 'ringan' ? 2 : 4, coba = 0;
+      var peranUrut = ['pedagang','tetua','nelayan','anak'];
+      while(PDD.orang.length < jumlah && coba++ < 120){
+        var a = rng()*Math.PI*2, r = 6 + rng()*(coba > 60 ? 45 : 26), x = K.x + Math.cos(a)*r, z = K.z + Math.sin(a)*r, y = tanahJalan(x, z);
+        if(y < 0.6 || Math.abs(tinggiPijak(x, z, y + 0.4) - y) > 0.3) continue;
+        var i = PDD.orang.length, bj = BAJU_ORANG[(rng()*BAJU_ORANG.length)|0];
+        var p = buatPejalan({baju:bj[0], ikat:bj[1]}); scene.remove(p.g); DJ.g.add(p.g); p.g.visible = true;
+        if(peranUrut[i] === 'anak') p.g.scale.setScalar(0.78);
+        var namaP = NAMA_PERAN[peranUrut[i]];
+        PDD.orang.push({p:p, x:x, z:z, y:y, h:rng()*6.28, rumah:[x, z], tuju:null, tunggu:rng()*3, nama:namaP[(rng()*namaP.length)|0], peran:peranUrut[i], benih:(rng()*1e6)|0, ke:0});
+      }
+    }
+  }
+  PDD.orang.forEach(function(o){
+    var dp = Math.hypot(K.x - o.x, K.z - o.z), laju = 0;
+    if(dp < 4){ var hk = Math.atan2(K.x - o.x, -(K.z - o.z)); o.h += Math.atan2(Math.sin(hk - o.h), Math.cos(hk - o.h))*Math.min(1, dt*5); }
+    else if(o.tuju){
+      var dx = o.tuju[0] - o.x, dz = o.tuju[1] - o.z, d = Math.hypot(dx, dz);
+      if(d < 0.4){ o.tuju = null; o.tunggu = 2 + Math.random()*5; }
+      else { var hk2 = Math.atan2(dx, -dz); o.h += Math.atan2(Math.sin(hk2 - o.h), Math.cos(hk2 - o.h))*Math.min(1, dt*4);
+        laju = 1.1; var nx = o.x + Math.sin(o.h)*laju*dt, nz = o.z - Math.cos(o.h)*laju*dt, ny = tanahJalan(nx, nz);
+        if(ny < 0.5 || Math.abs(ny - o.y) > 0.6){ o.tuju = null; o.tunggu = 1; laju = 0; } else { o.x = nx; o.z = nz; o.y = ny; } }
+    } else { o.tunggu -= dt; if(o.tunggu <= 0){ var a = Math.random()*6.28, r = Math.random()*7; o.tuju = [o.rumah[0] + Math.cos(a)*r, o.rumah[1] + Math.sin(a)*r]; } }
+    o.p.g.position.set(o.x, o.y, o.z); o.p.g.rotation.y = -o.h;
+    if(dp < 60) animasiPejalan(o.p, laju, false, dt, 0, false, 0);
+    o.p.g.visible = dp < 140;
+  });
+}
+
+/* ---------- dagang rempah: beli murah di pulau penghasil, jual mahal di pulau lain ---------- */
+var BARANG = {cengkeh:'Karung cengkeh', pala:'Karung pala', kenari:'Karung kenari'};
+var HARGA_PULAU = {
+  Ternate:{cengkeh:[4,6], pala:[9,8], kenari:[6,6]}, Hiri:{cengkeh:[4,5], pala:[9,8], kenari:[5,5]}, Maitara:{cengkeh:[5,6], pala:[9,8], kenari:[5,5]},
+  Tidore:{cengkeh:[4,6], pala:[8,8], kenari:[6,6]}, Mare:{cengkeh:[6,7], pala:[8,8], kenari:[4,4]}, Moti:{cengkeh:[3,5], pala:[9,9], kenari:[3,4]},
+  Makian:{cengkeh:[3,5], pala:[9,9], kenari:[2,4]}, Halmahera:{cengkeh:[8,9], pala:[4,5], kenari:[5,6]}, Bacan:{cengkeh:[9,10], pala:[3,5], kenari:[5,6]},
+  Morotai:{cengkeh:[10,11], pala:[9,11], kenari:[7,8]}, 'Dodola Besar':{cengkeh:[10,11], pala:[9,10], kenari:[7,8]}, 'Dodola Kecil':{cengkeh:[10,11], pala:[9,10], kenari:[7,8]}
+};
+var MUATAN_MAKS = 10;
+function pulauDi(x, z){ var t = null, jd = 1e9; PULAU.forEach(function(P){ var d = -jarakTepi(P.poli, x, z); if(d < jd){ jd = d; t = P; } }); return t ? t.nama : 'Ternate'; }
+function hargaDi(pulau, barang){
+  var h = (HARGA_PULAU[pulau] || HARGA_PULAU.Ternate)[barang], hari = Math.floor(Date.now()/86400000);
+  var geser = Math.round((benih(hari*31 + pulau.length*7 + barang.length)() - 0.5)*2);
+  var beli = Math.max(1, h[0] + geser);
+  return {beli:beli + 1, jual:Math.max(1, h[1] + geser - 1)};
+}
+function muatan(){ if(!profil.muatan) profil.muatan = {cengkeh:0, pala:0, kenari:0}; return profil.muatan; }
+function jumlahMuatan(){ var m = muatan(); return m.cengkeh + m.pala + m.kenari; }
+
+var BICARA = {
+  umum:['Selamat datang, pelaut. Hati-hati kalau berlayar jauh, ombak Laut Maluku bisa tiba-tiba tinggi.', 'Dulu kapal dari Eropa, Arab, dan Cina datang ke sini hanya untuk mencari cengkeh dan pala.', 'Kalau mau tahu sejarah pulau-pulau ini, singgahlah ke benteng dan kedaton. Semuanya tercatat di Buku Rempah.'],
+  nelayan:['Kalau langit di barat mulai gelap, cepat menepi. Badai di sini datang cepat sekali.', 'Ikuti irama tifa waktu mendayung. Perahu akan melaju jauh lebih kencang.', 'Malam hari laut tenang, tapi jangan lupa lentera di perahumu.', 'Rempah yang hanyut di laut itu bisa kamu pungut. Lumayan untuk menghias perahu.'],
+  anak:['Kakak pernah ke Danau Tolire? Kata orang, batu yang dilempar ke sana tidak pernah sampai ke air!', 'Aku mau jadi pendayung kora-kora kalau sudah besar!', 'Coba lari ke atas bukit, dari sana pulau-pulau kelihatan semua.', 'Di Morotai banyak bangkai pesawat perang, lho.'],
+  pedagang:['Cengkeh dari Ternate dan Makian paling murah. Bawa ke Bacan atau Morotai, di sana harganya tinggi.', 'Pala lebih murah di Halmahera dan Bacan. Orang Ternate mau membayar mahal untuk pala.', 'Harga berubah setiap hari. Pedagang yang pintar selalu membandingkan dulu.']
+};
+var bicaraOrang = null;
+function kalimatOrang(o){
+  if(o.peran === 'tetua'){
+    var pj = posJ(), dekat = null, jd = 6000;
+    TEMPAT.forEach(function(T){ var d = Math.hypot(T.x - pj.x, T.z - pj.z); if(d < jd && BUKU[T.id]){ jd = d; dekat = T; } });
+    var cerita = [];
+    var en = BAHASA === 'en', bk = dekat ? (en ? BUKU_EN : BUKU)[dekat.id] : null;
+    if(dekat) cerita.push((en ? 'Do you know ' + dekat.nama + ' near here? ' : 'Kamu tahu ' + dekat.nama + ' di dekat sini? ') + bk[0], (en ? 'Did you know? ' : 'Tahukah kamu? ') + bk[1]);
+    if(en) cerita.push('The four kingdoms of Maluku, Ternate, Tidore, Jailolo and Bacan, are called Maluku Kie Raha. Kie means mountain.', 'Cloves once grew only on the small islands around here. That is why nations from far away came and fought over them.');
+    else cerita.push('Empat kerajaan Maluku, yaitu Ternate, Tidore, Jailolo, dan Bacan, disebut Maluku Kie Raha. Kie artinya gunung.', 'Dulu cengkeh hanya tumbuh di pulau-pulau kecil di sekitar sini. Karena itulah bangsa-bangsa dari jauh datang dan berperang memperebutkannya.');
+    return cerita[o.ke % cerita.length];
+  }
+  var B = BAHASA === 'en' ? BICARA_EN : BICARA, daftar = (B[o.peran] || []).concat(B.umum);
+  if(o.peran === 'nelayan' && WJ.cuaca === 'badai') return BAHASA === 'en' ? 'Don\'t go to sea in a storm like this! Wait for the sky to clear.' : 'Badai begini jangan melaut dulu! Tunggu langit terang.';
+  if(o.peran === 'nelayan' && WJ.siang < 0.3) return BAHASA === 'en' ? 'It\'s night already. Look at those stars, fishers used them to find their way.' : 'Sudah malam. Lihat bintang-bintang itu, nelayan dulu memakainya sebagai penunjuk arah.';
+  return daftar[(o.benih + o.ke) % daftar.length];
+}
+function bukaBicara(o){
+  bicaraOrang = o; jeda(); tampil('bicaraLayar');
+  $('bicaraNama').textContent = o.nama; $('bicaraPeran').textContent = PERAN[o.peran];
+  $('bicaraTeks').textContent = kalimatOrang(o);
+  $('dagang').hidden = o.peran !== 'pedagang';
+  if(o.peran === 'pedagang') isiDagang();
+  if(ac) nada(392, 440, 0.12, 0.12, 0, 'triangle');
+}
+function isiDagang(){
+  var pj = posJ(), pulau = pulauDi(pj.x, pj.z), m = muatan(), ul = $('dagangDaftar'); ul.textContent = '';
+  $('dagangInfo').textContent = 'Pasar ' + pulau + '. Tabungan rempahmu: ' + profil.tabungan + '. Muatan perahu: ' + jumlahMuatan() + '/' + MUATAN_MAKS + ' karung.';
+  Object.keys(BARANG).forEach(function(k){
+    var h = hargaDi(pulau, k), li = document.createElement('li');
+    var isi = document.createElement('div'); isi.className = 'isi';
+    var b = document.createElement('b'); b.textContent = BARANG[k] + ' (' + m[k] + ')';
+    var sm = document.createElement('small'); sm.textContent = 'Beli ' + h.beli + ' · Jual ' + h.jual + ' rempah';
+    isi.appendChild(b); isi.appendChild(sm);
+    var bl = document.createElement('button'); bl.textContent = 'Beli'; bl.disabled = profil.tabungan < h.beli || jumlahMuatan() >= MUATAN_MAKS;
+    bl.addEventListener('click', function(){ if(profil.tabungan < h.beli || jumlahMuatan() >= MUATAN_MAKS) return; profil.tabungan -= h.beli; m[k]++; simpan('korakora-profil', profil); if(ac) nada(520, 700, 0.1, 0.15, 0, 'triangle'); isiDagang(); });
+    var jl = document.createElement('button'); jl.textContent = 'Jual'; jl.disabled = m[k] < 1;
+    jl.addEventListener('click', function(){ if(m[k] < 1) return; m[k]--; profil.tabungan += h.jual; simpan('korakora-profil', profil); if(ac){ nada(880, 1100, 0.1, 0.15, 0, 'triangle'); } isiDagang();
+      var untung = baca('korakora-untung', 0) + h.jual; simpan('korakora-untung', untung); });
+    li.appendChild(isi); li.appendChild(bl); li.appendChild(jl); ul.appendChild(li);
+  });
+}
+$('bicaraLagi').addEventListener('click', function(){ if(!bicaraOrang) return; bicaraOrang.ke++; $('bicaraTeks').textContent = kalimatOrang(bicaraOrang); });
+$('bicaraTutup').addEventListener('click', function(){ bicaraOrang = null; lanjut(); });
 
 /* ---------- misi di dalam mode Jelajah ---------- */
 function titikLabuh(i){ return DJ.labuh[i]; }
@@ -5146,6 +5630,39 @@ $('tutupPeta').addEventListener('click', function(){ lanjut(); });
 $('sapaJ').addEventListener('click', sapaJ);
 document.addEventListener('keydown', function(e){ if(!dunia || !dunia.jelajah || e.repeat) return; if(e.key === 'm' || e.key === 'M'){ if(mode === 'main') bukaPeta(); else if(layarKini === 'petaLayar') lanjut(); } if(e.key === 'h' || e.key === 'H') sapaJ(); });
 window.koraTempat = function(){ return TEMPAT.map(function(T){ return [T.id, Math.round(Math.hypot(T.x-T.laut.x, T.z-T.laut.z)), Math.round(tanah(T.laut.x, T.laut.z)*10)/10, Math.round(tanah(T.x, T.z)*10)/10]; }); };
+
+/* ---------- Bahasa Inggris: kamus antarmuka, dipasang ke teks layar saat dipilih ---------- */
+var BAHASA = baca('korakora-bahasa', 'id') === 'en' ? 'en' : 'id';
+var EN = {"Lencana baru": "New badge", "Laut Maluku": "Maluku Sea", "Seimbang": "Neck and neck", "Turun ke darat": "Go ashore", "Lari": "Run", "Tempat bersejarah": "Historic site", "DAYUNG": "PADDLE", "Dayung Nusantara": "Paddle of the Archipelago", "Balapan": "Race", "Misi": "Missions", "Juara": "Championship", "Berdua": "Two players", "Jelajah": "Explore", "Pilih peta": "Choose a map", "Peta acak": "Random map", "Kejutan tiap balapan": "A surprise every race", "Benteng dan gunung api": "Forts and a volcano", "Lava dan kayu hanyut": "Lava and drifting logs", "Terjunan acak": "Random waterfalls", "Angin dan bangkai perang": "Wind and war wrecks", "Tebing curam": "Steep cliffs", "Pasir hitam, air jernih": "Black sand, clear water", "Benteng Tahula dan angin": "Tahula Fort and wind", "Sasadu dan kayu hanyut": "Sasadu and drifting logs", "Berlayar bebas mengelilingi Ternate, Tidore, Halmahera sampai Morotai. Dayung mengikuti tifa, singgahi tempat bersejarah, kumpulkan rempah di laut, dan temui pelaut lain.": "Sail freely around Ternate, Tidore, Halmahera and Morotai. Paddle to the tifa drum, visit historic sites, collect spices at sea and meet other sailors.", "Pemain online muncul kalau temanmu membuka game ini di Claude pada saat yang sama. Di luar itu, perahu bot tetap berlalu-lalang.": "Online players appear when friends open the game at the same time. Bot boats sail around too.", "Pasang di layar HP":"Install on phone","Pegang HP mendatar. Pemain 1 di kiri, pemain 2 di kanan.": "Hold the phone sideways. Player 1 on the left, player 2 on the right.", "Lawan": "Opponent", "Acak": "Random", "Santai": "Easy", "Seru": "Medium", "Jagoan": "Expert", "Menangkan empat babak. Makin jarang kalah, makin tinggi pialanya.": "Win four rounds. The fewer losses, the better the trophy.", "Mulai lagi dari babak 1": "Restart from round 1", "Mulai balapan": "Start race", "Mulai jelajah": "Start exploring", "Mulai misi": "Start mission", "Mulai babak": "Start round", "Perahu": "Boat", "Lencana": "Badges", "Peringkat": "Leaderboard", "Buku Rempah": "Spice Book", "Setelan": "Settings", "Cara main": "How to play", "Tanya lagi": "Ask again", "Pamit": "Goodbye", "Papan Misi": "Mission board", "Batalkan misi yang berjalan": "Cancel current mission", "Kembali berlayar": "Back to sailing", "Peta Maluku Utara": "North Maluku map", "Jeda": "Paused", "Lanjutkan": "Resume", "Ke menu": "Main menu", "Dayung": "Paddle", "Belok": "Steer", "Rempah": "Spices", "Irama": "Rhythm", "Tikungan": "Bends", "Arus deras": "Rapids", "Lompatan": "Jumps", "Pusaran": "Whirlpools", "Bayangan": "Ghost boat", "Mengerti": "Got it", "Perahu dan tim": "Boat and team", "Warna perahu": "Boat colour", "Hiasan haluan": "Bow decoration", "Bendera": "Flag", "Kumpulkan rempah saat balapan untuk membuka hiasan baru.": "Collect spices while racing to unlock new decorations.", "Selesai": "Done", "Papan Peringkat": "Leaderboard", "Waktu tercepat sampai finis di tiap peta balapan, dari semua pemain.": "Fastest finishing times on each race map, from all players.", "Kembali": "Back", "Kembali ke daftar": "Back to list", "Jeda suara": "Audio delay", "Mulai tes ketuk": "Start tap test", "Ketuk saat tifa berbunyi": "Tap when the drum sounds", "suara dimajukan": "audio advanced", "Cek bunyi dan lampu": "Check sound and light", "Kembali ke menu": "Back to menu", "detik": "seconds", "irama kena": "beats hit", "kombo terbaik": "best combo", "rempah": "spices", "Papan peringkat peta ini": "Leaderboard for this map", "Level baru": "New level", "Ulangi level": "Retry level", "Ulangi misi": "Retry mission", "Coba lagi": "Try again", "Misi berikutnya": "Next mission", "Babak berikutnya": "Next round", "Coba babak ini lagi": "Retry this round", "Kejuaraan baru": "New championship", "Semua misi selesai": "All missions done", "Kamu menang!": "You win!", "Lawan lebih cepat": "The opponent was faster", "Misi berhasil!": "Mission complete!", "Misi belum berhasil": "Mission not complete yet", "Rekor baru di peta dan tingkat ini!": "New record on this map and difficulty!", "Naik perahu": "Board the boat", "Bicara dengan ": "Talk to ", "Dayung!": "Paddle!", "Belum ada rekor di peta ini. Jadilah yang pertama!": "No records on this map yet. Be the first!", "Memuat papan peringkat...": "Loading leaderboard...", "Memuat...": "Loading...", "Mengirim waktumu...": "Sending your time...", "Papan peringkat belum bisa dimuat. Periksa internet lalu buka lagi.": "The leaderboard could not load. Check your internet and try again.", "Papan peringkat belum bisa dimuat. Rekormu tetap tersimpan di perangkat ini.": "The leaderboard could not load. Your record is still saved on this device.", "Papan peringkat online tidak tersedia di sini. Rekormu tetap tersimpan di perangkat ini.": "The online leaderboard is not available here. Your record is saved on this device.", "Kamu ada di 10 besar!": "You are in the top 10!", "Menangkan balapan di peta ini untuk masuk papan.": "Win a race on this map to get on the board.", "Halaman terkunci": "Locked page", "Singgahi di mode Jelajah": "Visit it in Explore mode", "Halaman baru": "New page", "Baca lagi": "Read again", "Halaman baru di Buku Rempah!": "New page in the Spice Book!", "Badai mendekat! Hati-hati di laut": "A storm is coming! Be careful at sea", "Hujan turun": "It's raining", "Dekatkan perahu ke pantai dulu": "Bring the boat closer to shore first", "Kamera kembali ke belakang": "Camera reset", "Kamu turun ke darat. Gerakkan stik untuk berjalan": "You went ashore. Use the stick to walk", "Kembali ke perahu. Ikuti irama tifa!": "Back on the boat. Follow the drum!", "Misi dibatalkan": "Mission cancelled", "Terjunan di depan!": "Waterfall ahead!", "Beli": "Buy", "Jual": "Sell", "Tetua kampung": "Village elder", "Pedagang rempah": "Spice trader", "Nelayan": "Fisher", "Anak kampung": "Village kid", "jalan": "walk", "lari": "run", "aksi": "action", "putar kamera": "rotate camera", "jarak kamera": "camera distance", "dayung": "paddle", "belok": "steer", "sprint": "sprint", "turun ke darat": "go ashore", "pemain 1": "player 1", "pemain 2": "player 2", "Seret mouse": "Drag mouse", "Roda": "Wheel", "Panah": "Arrows", "Spasi": "Space", "Tekan tepat saat bulatan masuk lingkaran, ikuti bunyi tifa. Di laptop: Spasi.": "Press when the dot enters the ring, following the tifa drum. On a laptop: Space.", "Hindari rintangan dengan tombol panah atau A dan D.": "Avoid obstacles with the arrow keys or A and D.", "Lewati cengkeh dan pala untuk menambah tenaga. Rempah juga ditabung untuk membeli hiasan perahu.": "Pass through cloves and nutmeg for energy. Spices are also saved to buy boat decorations.", "Saat tenaga penuh, tekan Sprint atau W.": "When energy is full, press Sprint or W.", "Tifa lebih cepat di tingkat Jagoan, dan makin cepat di 150 meter terakhir.": "The drum is faster on Expert, and speeds up in the last 150 metres.", "Perahu terdorong ke luar. Lawan dengan tombol panah.": "The boat drifts outward. Counter it with the arrow keys.", "Panah bercahaya di air membuat perahu melesat.": "Glowing arrows on the water give a speed boost.", "Naiki tanjakan merah kuning untuk melompati rintangan dan mengambil rempah di udara.": "Use the red-yellow ramps to jump obstacles and grab spices in the air.", "Hindari. Perahu tersedot dan melambat.": "Avoid them. They pull the boat in and slow it down.", "Ulangi level yang pernah kamu menangkan untuk melawan perahu bayangan rekormu.": "Replay a level you have won to race the ghost of your best time.", "Keyboard pemain 1: A, D, S untuk dayung, W untuk sprint. Pemain 2: panah kiri, kanan, bawah untuk dayung, atas untuk sprint.": "Player 1 keys: A, D, S to paddle, W to sprint. Player 2: left, right, down arrows to paddle, up to sprint.", "Kora-kora adalah perahu tradisional Maluku yang digerakkan banyak pendayung. Dahulu perahu ini dipakai untuk berlayar, berdagang, dan berperang.": "The kora-kora is a traditional Maluku boat powered by many rowers. It was used for travel, trade and war.", "Seret peta dengan mouse atau gulir roda/touchpad untuk menggeser. Ctrl + gulir atau tombol + dan − untuk memperbesar. Klik titik tempat lalu klik tombolnya untuk berlayar ke sana.": "Drag the map with the mouse or scroll to pan. Ctrl + scroll or the + and − buttons zoom. Click a place, then its button to sail there.", "Geser peta dengan jari, cubit atau tekan + untuk memperbesar. Ketuk titik tempat lalu tekan tombolnya untuk berlayar ke sana. Titik kuning: sudah disinggahi. Titik hijau: pemain online.": "Drag the map with a finger, pinch or press + to zoom. Tap a place, then its button to sail there. Yellow dots: visited. Green dots: online players.", "Kalau bunyi tifa terlambat dari bulatan, ketuk tombol mengikuti bunyi supaya game mengukur jedanya.": "If the drum sound lags behind the dots, tap along with the sound so the game can measure the delay.", "Putar HP ke posisi mendatar, lalu tekan Lanjutkan.": "Turn your phone sideways, then press Resume.", "Terbeli! Hiasan langsung dipakai.": "Bought! The decoration is now in use.", "Melambai": "Wave", "Papan misi": "Mission board", "Buka peta": "Open map", "Belok kiri": "Turn left", "Belok kanan": "Turn right", "Peta sebelumnya": "Previous map", "Peta berikutnya": "Next map", "Perbesar peta": "Zoom in", "Perkecil peta": "Zoom out", "Ke posisi perahu": "Centre on boat", "Nama tim": "Team name", "Tim kedua": "Second team", "Lawan pemula": "Beginner opponent", "Lawan tangguh": "Tough opponent", "Lawan cepat": "Fast opponent", "Lawan juara bertahan": "Defending champion", "Selesaikan misi sebelumnya untuk membuka.": "Finish the previous mission to unlock.", "Offline": "Offline"};
+var EN_POLA = [[/^Grafik: tinggi$/, "Graphics: high"],[/^Grafik: hemat$/, "Graphics: medium"],[/^Grafik: ringan$/, "Graphics: low"],[/^Penunjuk FPS: nyala$/, "FPS counter: on"],[/^Penunjuk FPS: mati$/, "FPS counter: off"],[/^Suara: nyala$/, "Sound: on"],[/^Suara: mati$/, "Sound: off"],[/^Musik: nyala$/, "Music: on"],[/^Musik: mati$/, "Music: off"],[/^Perahu bayangan: nyala$/, "Ghost boat: on"],[/^Perahu bayangan: mati$/, "Ghost boat: off"],[/^Teriakan: nyala$/, "Shouts: on"],[/^Teriakan: mati$/, "Shouts: off"],[/^Bahasa: Indonesia$/, "Language: Indonesian"],[/^Rempah (\d+)$/, "Spices $1"],[/^Bicara dengan (.+)$/, "Talk to $1"],[/^Berlayar ke (.+)$/, "Sail to $1"],[/^(.+) menang!$/, "$1 wins!"],[/^Peringkatmu: (\d+) \((.+) dtk\)$/, "Your rank: $1 ($2 s)"],[/^(.+) dtk$/, "$1 s"],[/^(\d+) dari (\d+) halaman terbuka\..*$/, "$1 of $2 pages unlocked. Visit historic sites in Explore mode to unlock more."],[/^Pasar (.+)\. Tabungan rempahmu: (\d+)\. Muatan perahu: (\d+)\/(\d+) karung\.$/, "$1 market. Your spice savings: $2. Boat cargo: $3/$4 sacks."],[/^Beli (\d+) · Jual (\d+) rempah$/, "Buy $1 · Sell $2 spices"],[/^Karung cengkeh \((\d+)\)$/, "Sack of cloves ($1)"],[/^Karung pala \((\d+)\)$/, "Sack of nutmeg ($1)"],[/^Karung kenari \((\d+)\)$/, "Sack of canarium nuts ($1)"],[/^Online (\d+) · (.+) (Cerah|Mendung|Hujan|Badai)$/, "Online $1 · $2 $3"],[/^Offline · bot · (.+) (Cerah|Mendung|Hujan|Badai)$/, "Offline · bots · $1 $2"],[/^Rekor waktumu di peta dan tingkat ini: (.+) detik\.$/, "Your best time on this map and difficulty: $1 seconds."],[/^Perahumu unggul (\d+) meter di garis finis\.$/, "Your boat won by $1 metres."],[/^Kamu tertinggal (\d+) meter\..*$/, "You were $1 metres behind. Keep the rhythm and combo to go faster."],[/^\+(\d+) rempah ditabung · tabungan (\d+)$/, "+$1 spices saved · total $2"],[/^Tabungan rempah: (\d+)$/, "Spice savings: $1"],[/^Grafik diturunkan ke (.+) supaya lancar$/, "Graphics lowered to $1 for smoother play"],[/^Misi selesai: (.+)$/, "Mission complete: $1"],[/^Di dalam (.+)$/, "Inside $1"],[/^Perairan (.+)$/, "$1 waters"],[/^Darat · (.+)$/, "Ashore · $1"],[/^(\d+) km\/j$/, "$1 km/h"]];
+var EN_CUACA = {"Cerah": "Clear", "Mendung": "Cloudy", "Hujan": "Rain", "Badai": "Storm"};
+function terjemah(s){
+  if(BAHASA !== 'en' || !s) return s;
+  var t = s.trim(); if(!t) return s;
+  if(EN[t]) return s.replace(t, EN[t]);
+  for(var i=0;i<EN_POLA.length;i++){ var p = EN_POLA[i]; if(p[0].test(t)){ var hasil = t.replace(p[0], p[1]).replace(/Cerah|Mendung|Hujan|Badai/, function(c){ return EN_CUACA[c]; }); return s.replace(t, hasil); } }
+  return s;
+}
+function terjemahSimpul(n){
+  if(n.nodeType === 3){ var b = terjemah(n.nodeValue); if(b !== n.nodeValue) n.nodeValue = b; return; }
+  if(n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  ['aria-label','placeholder','title'].forEach(function(a){ var v = n.getAttribute(a); if(v){ var b = terjemah(v); if(b !== v) n.setAttribute(a, b); } });
+  for(var c = n.firstChild; c; c = c.nextSibling) terjemahSimpul(c);
+}
+if(BAHASA === 'en'){
+  document.documentElement.lang = 'en';
+  terjemahSimpul(app);
+  new MutationObserver(function(daftar){ daftar.forEach(function(m){
+    if(m.type === 'characterData') terjemahSimpul(m.target);
+    else m.addedNodes.forEach(terjemahSimpul);
+  }); }).observe(app, {childList:true, subtree:true, characterData:true});
+}
+
+window.koraRekor = function(peta, waktu){ return kirimPapan(peta, waktu); };
+window.koraPapanHasil = function(peta, waktu){ tampilPapanHasil(peta, waktu); };
+window.koraWaktu = function(j, c){ WJ.jam = j; if(c){ WJ.cuaca = c; WJ.w = CUACA_J[c]; WJ.ganti = 999; } };
+window.koraPenduduk = function(){ return PDD.orang.map(function(o){ return {nama:o.nama, peran:o.peran, d:J.kaki ? Math.hypot(o.x - J.kaki.x, o.z - J.kaki.z) : -1}; }); };
+window.koraBicara = function(peran){ var o = PDD.orang.filter(function(x){ return x.peran === peran; })[0]; if(!o) return false; bukaBicara(o); return true; };
 window.koraAngkat = function(h){ if(J && J.kaki){ J.kaki.y += h; J.kaki.vy = -0.01; } };
 window.koraOrbit = function(){ return J ? {orbY:+J.orbY.toFixed(3), orbP:+J.orbP.toFixed(3), zoom:+J.zoom.toFixed(3), yaw:+yawKam().toFixed(3)} : null; };
 window.koraJelajah = function(){ return J ? {ruang:J.ruang ? (J.ruang.b ? J.ruang.b.nama : 'rumah') : null, misi:J.misi ? {id:J.misi.def.id, tahap:J.misi.tahap, n:J.misi.tujuan.length, kumpul:J.misi.kumpul, teks:$('misiJ').hidden ? '' : $('misiJTeks').textContent} : null, kaki:J.kaki ? {x:J.kaki.x, y:J.kaki.y, z:J.kaki.z, v:J.kaki.v} : null, aksi:$('aksiJ').hidden ? '' : $('aksiJ').textContent, x:J.x, z:J.z, h:J.h, lokasi:J.lokasi, online:!!ruangJ, peer:Object.keys(peerJ).length, bot:DJ.bot.length, kunjung:Object.keys(J.kunjung), tanah:tanah(J.x, J.z), v:S.v, draw:renderer.info.render.calls, segitiga:renderer.info.render.triangles} : null; };
