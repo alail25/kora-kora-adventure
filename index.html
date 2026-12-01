@@ -159,6 +159,13 @@ h1{font-size:clamp(32px,9.5vw,46px);color:var(--pala);text-shadow:0 3px 0 #02161
 #menu .panel{margin:0 auto;padding-top:14px;gap:12px}
 .peta{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -18px;padding-inline:18px;scrollbar-width:none;touch-action:pan-x}
 .peta::-webkit-scrollbar{display:none}
+.petaGeser{position:relative}
+.petaPanah{position:absolute;top:28px;width:36px;height:36px;border-radius:50%;background:var(--kaca);border:1px solid var(--garis);display:none;place-items:center;font-size:22px;font-weight:800;line-height:1;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+html.pc .petaPanah:not([hidden]){display:grid}
+.petaPanah.pKiri{left:-10px} .petaPanah.pKanan{right:-10px}
+html.pc .peta{cursor:grab;scrollbar-width:thin;padding-bottom:12px}
+html.pc .peta.seret{cursor:grabbing;scroll-snap-type:none}
+html.pc .peta.seret button{pointer-events:none}
 .peta button{scroll-snap-align:start;display:flex;flex-direction:column;text-align:left;border-radius:16px;overflow:hidden;background:rgba(246,251,247,.08);border:2px solid transparent;padding:0 0 8px;transition:transform .2s var(--cepat),border-color .2s}
 .peta .gbr{display:block;height:74px;margin-bottom:6px}
 .peta .gbr svg{width:100%;height:100%;display:block}
@@ -402,6 +409,7 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
       </div>
       <div id="opsiBebas" class="opsi">
         <div class="label">Pilih peta</div>
+        <div class="petaGeser"><button class="petaPanah pKiri" aria-label="Peta sebelumnya" hidden>&lsaquo;</button><button class="petaPanah pKanan" aria-label="Peta berikutnya">&rsaquo;</button>
         <div class="peta" role="group" aria-label="Peta">
           <button data-p="acak" aria-pressed="true"><span class="gbr"></span><b>Peta acak</b><small>Kejutan tiap balapan</small></button>
           <button data-p="laut" aria-pressed="false"><span class="gbr"></span><b>Selat Ternate</b><small>Benteng dan gunung api</small></button>
@@ -412,7 +420,7 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
           <button data-p="sulamadaha" aria-pressed="false"><span class="gbr"></span><b>Sulamadaha</b><small>Pasir hitam, air jernih</small></button>
           <button data-p="tidore" aria-pressed="false"><span class="gbr"></span><b>Pesisir Tidore</b><small>Benteng Tahula dan angin</small></button>
           <button data-p="jailolo" aria-pressed="false"><span class="gbr"></span><b>Teluk Jailolo</b><small>Sasadu dan kayu hanyut</small></button>
-        </div>
+        </div></div>
         <div id="infoJelajah" class="opsi" hidden>
           <p class="fakta">Berlayar bebas mengelilingi Ternate, Tidore, Halmahera sampai Morotai. Dayung mengikuti tifa, singgahi tempat bersejarah, kumpulkan rempah di laut, dan temui pelaut lain.</p>
           <p class="fakta">Pemain online muncul kalau temanmu membuka game ini di Claude pada saat yang sama. Di luar itu, perahu bot tetap berlalu-lalang.</p>
@@ -2571,6 +2579,29 @@ function lukisPeta(k){
   var pt = PETA[k], id = 'gp' + k;
   return '<svg viewBox="0 0 120 64" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + heks(pt.atas) + '"/><stop offset="1" stop-color="' + heks(pt.kabut) + '"/></linearGradient></defs><rect width="120" height="46" fill="url(#' + id + ')"/><rect y="45" width="120" height="19" fill="' + rgbA(pt.terang) + '"/><rect y="54" width="120" height="10" fill="' + rgbA(pt.gelap) + '" opacity=".6"/>' + SIL[k] + '</svg>';
 }
+/* daftar peta bisa digeser dengan roda mouse, diseret, atau tombol panah di PC */
+document.querySelectorAll('.petaGeser').forEach(function(w){
+  var el = w.querySelector('.peta'), kiri = w.querySelector('.pKiri'), kanan = w.querySelector('.pKanan');
+  function aturPanah(){ kiri.hidden = el.scrollLeft < 4; kanan.hidden = el.scrollLeft > el.scrollWidth - el.clientWidth - 4; }
+  function geser(arah){ el.scrollBy({left:arah*Math.max(140, el.clientWidth*0.7), behavior:'smooth'}); }
+  kiri.addEventListener('click', function(){ geser(-1); }); kanan.addEventListener('click', function(){ geser(1); });
+  el.addEventListener('scroll', aturPanah, {passive:true}); window.addEventListener('resize', aturPanah); setTimeout(aturPanah, 0);
+  el.addEventListener('wheel', function(e){
+    if(el.scrollWidth <= el.clientWidth + 2) return;
+    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; d *= e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientWidth : 1;
+    var awal = el.scrollLeft; el.scrollLeft += d;
+    if(el.scrollLeft !== awal) e.preventDefault();
+  }, {passive:false});
+  var tekan = null, pindah = 0;
+  el.addEventListener('pointerdown', function(e){ if(e.pointerType !== 'mouse' || e.button !== 0) return; tekan = {x:e.clientX, s:el.scrollLeft, id:e.pointerId}; pindah = 0; });
+  window.addEventListener('pointermove', function(e){
+    if(!tekan || e.pointerId !== tekan.id) return;
+    var dx = e.clientX - tekan.x; pindah = Math.max(pindah, Math.abs(dx));
+    if(pindah > 5){ if(!el.classList.contains('seret')) el.classList.add('seret'); el.scrollLeft = tekan.s - dx; }
+  });
+  window.addEventListener('pointerup', function(){ if(!tekan) return; tekan = null; if(el.classList.contains('seret')) setTimeout(function(){ el.classList.remove('seret'); }, 0); });
+  el.addEventListener('click', function(e){ if(pindah > 5){ e.stopPropagation(); e.preventDefault(); pindah = 0; } }, true);
+});
 document.querySelectorAll('.peta button').forEach(function(b){ var g = b.querySelector('.gbr'); if(g) g.innerHTML = lukisPeta(b.getAttribute('data-p')); });
 
 /* ---------- Jeda suara ---------- */
