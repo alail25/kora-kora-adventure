@@ -1,11 +1,13 @@
 # Membangun aplikasi Kora-Kora (Tauri + Rust) untuk Windows, Mac, Linux, dan Android,
 # lalu menaruh semua berkasnya di halaman Releases repo ini.
-# Jalan otomatis saat tag versi (misalnya v1.0.0) dikirim, atau manual dari tab Actions.
+# Jalan otomatis setiap ada perubahan game atau aplikasi di cabang main, atau manual dari tab Actions.
+# Versi rilis diambil dari app/src-tauri/tauri.conf.json (misalnya 1.0.0 -> rilis v1.0.0).
 name: Bangun aplikasi
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['index.html', 'app/**', 'rust/**', '.github/workflows/aplikasi.yml']
   workflow_dispatch:
 
 permissions:
@@ -73,8 +75,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: app
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseName: 'Kora-Kora ${{ github.ref_type == ''tag'' && github.ref_name || ''v__VERSION__'' }}'
+          tagName: v__VERSION__
+          releaseName: 'Kora-Kora v__VERSION__'
           releaseBody: |
             Aplikasi Kora-Kora: Dayung Nusantara, dibangun dengan Tauri dan Rust.
 
@@ -126,5 +128,5 @@ jobs:
       - name: Taruh di Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          tag_name: v1.0.0
           files: keluaran/Kora-Kora-android.apk
