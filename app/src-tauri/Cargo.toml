@@ -1,6 +1,6 @@
 [package]
 name = "kora-kora"
-version = "1.3.0"
+version = "1.4.0"
 description = "Kora-Kora: Dayung Nusantara, game dayung perahu kora-kora 3D di perairan Maluku Utara"
 authors = ["alail25"]
 edition = "2021"
