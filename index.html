@@ -1022,11 +1022,12 @@ function buatRiak(){
   t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); return t;
 }
 var RIAK = buatRiak();
-function ombak(x,z,t){ return Math.sin(x*0.35+t*1.4)*0.16 + Math.sin(z*0.27+t*1.9)*0.2; }
+/* empat gelombang dari arah berbeda: dua alun panjang dan dua riak pendek, supaya permukaan tidak berpola garis */
+function ombak(x,z,t){ return Math.sin((x*0.96+z*0.28)*0.33+t*1.35)*0.14 + Math.sin((-x*0.35+z*0.94)*0.26+t*1.75)*0.16 + Math.sin((x*0.7-z*0.71)*0.71+t*2.6)*0.055 + Math.sin((-x*0.9-z*0.43)*1.05+t*3.3)*0.035; }
 var airUni = { t:{value:0}, kabut:{value:KABUT}, gelap:{value:new THREE.Vector3()}, terang:{value:new THREE.Vector3()},
   dekat:{value:70}, jauhnya:{value:215}, turun:{value:0}, arus:{value:0}, titik:{value:new THREE.Vector3(9999,9999,9999)},
   langitAtas:{value:new THREE.Color()}, arahSurya:{value:ARAH_SURYA}, warnaSurya:{value:WARNA_SURYA}, surya:SURYA, mutu:MUTU,
-  kapal:{value:[new THREE.Vector4(0,0,0,0), new THREE.Vector4(0,0,0,0)]}, riak:{value:RIAK}, tepiAir:{value:new THREE.Vector3(0,0,1e7)}, warnaJauh:{value:new THREE.Color(0x2a7f95)},
+  kapal:{value:[new THREE.Vector4(0,0,0,0), new THREE.Vector4(0,0,0,0)]}, kapalArah:{value:[new THREE.Vector2(0,-1), new THREE.Vector2(0,-1)]}, riak:{value:RIAK}, tepiAir:{value:new THREE.Vector3(0,0,1e7)}, warnaJauh:{value:new THREE.Color(0x2a7f95)},
   dalamTex:{value:null}, dalamInfo:{value:new THREE.Vector4(0,0,1,0)}, warnaDangkal:{value:new THREE.Color(0x1fa7a0)} };
 var airGeo = new THREE.PlaneGeometry(440, 440, 110, 220); airGeo.rotateX(-Math.PI/2);
 var air = new THREE.Mesh(airGeo, new THREE.ShaderMaterial({
@@ -1036,14 +1037,14 @@ var air = new THREE.Mesh(airGeo, new THREE.ShaderMaterial({
     'float jatuh(float d,float a){ return smoothstep(a,a+12.0,d); }',
     'float busa(float d,float a){ return max(0.0,1.0-abs(d-a-9.0)/11.0); }',
     'void main(){ vec4 q=modelMatrix*vec4(position,1.0); float d=-q.z;',
-    ' gel=sin(q.x*0.35+t*1.4)*0.16+sin(q.z*0.27+t*1.9)*0.2;',
+    ' gel=sin(dot(q.xz,vec2(0.96,0.28))*0.33+t*1.35)*0.14+sin(dot(q.xz,vec2(-0.35,0.94))*0.26+t*1.75)*0.16+sin(dot(q.xz,vec2(0.7,-0.71))*0.71+t*2.6)*0.055+sin(dot(q.xz,vec2(-0.9,-0.43))*1.05+t*3.3)*0.035;',
     ' q.y+=gel-turun*(jatuh(d,titik.x)+jatuh(d,titik.y)+jatuh(d,titik.z));',
     ' curam=step(0.1,turun)*(busa(d,titik.x)+busa(d,titik.y)+busa(d,titik.z));',
     ' w=q.xyz; vec4 v=viewMatrix*q; jauh=-v.z; gl_Position=projectionMatrix*v; }'
   ].join('\n'),
   fragmentShader:[
     'uniform float t; uniform float arus; uniform float dekat; uniform float jauhnya; uniform vec3 kabut; uniform vec3 gelap; uniform vec3 terang; uniform vec3 tepiAir; uniform vec3 warnaJauh;',
-    'uniform vec3 langitAtas; uniform vec3 arahSurya; uniform vec3 warnaSurya; uniform float surya; uniform float mutu; uniform vec4 kapal[2]; uniform sampler2D riak;',
+    'uniform vec3 langitAtas; uniform vec3 arahSurya; uniform vec3 warnaSurya; uniform float surya; uniform float mutu; uniform vec4 kapal[2]; uniform vec2 kapalArah[2]; uniform sampler2D riak;',
     'uniform sampler2D dalamTex; uniform vec4 dalamInfo; uniform vec3 warnaDangkal;',
     'varying vec3 w; varying float jauh; varying float gel; varying float curam;',
     'vec4 ambil(vec2 uv){ vec4 a = texture2D(riak, uv); return vec4(a.xy*2.0-1.0, a.z, a.w); }',
@@ -1055,14 +1056,15 @@ var air = new THREE.Mesh(airGeo, new THREE.ShaderMaterial({
     ' vec2 g = r1.xy*0.55 + r2.xy*0.4;',
     ' float tinggiR = r1.w*0.6 + r2.w*0.4, halus = r2.w;',
     ' if(mutu > 0.5){ vec4 r3 = ambil(mat2(0.28,0.96,-0.96,0.28)*p*0.13 + vec2(t*0.04,-t*0.03)); g += r3.xy*0.3*(1.0 - smoothstep(30.0,90.0,jauh)); tinggiR = tinggiR*0.8 + r3.w*0.2; halus = r2.w*0.5 + r3.w*0.5; }',
-    ' g += vec2(0.056*cos(w.x*0.35+t*1.4), 0.054*cos(w.z*0.27+t*1.9))*1.4;',
+    ' { float c1 = cos(dot(w.xz,vec2(0.96,0.28))*0.33+t*1.35)*0.046, c2 = cos(dot(w.xz,vec2(-0.35,0.94))*0.26+t*1.75)*0.042, c3 = cos(dot(w.xz,vec2(0.7,-0.71))*0.71+t*2.6)*0.039, c4 = cos(dot(w.xz,vec2(-0.9,-0.43))*1.05+t*3.3)*0.037;',
+    '   g += (vec2(0.96,0.28)*c1 + vec2(-0.35,0.94)*c2 + vec2(0.7,-0.71)*c3 + vec2(-0.9,-0.43)*c4)*1.6; }',
     ' g *= mix(0.4, 0.17, smoothstep(20.0, 160.0, jauh));',
     ' vec3 n = normalize(vec3(-g.x, 1.0, -g.y));',
     ' vec3 v = normalize(cameraPosition - w);',
     ' float nv = max(dot(n,v),0.0);',
     ' float fr = 0.02 + 0.98*pow(1.0 - nv, 5.0);',
     ' vec3 r = reflect(-v, n); r.y = abs(r.y);',
-    ' vec3 pantul = mix(kabut, mix(langitAtas, kabut, 0.3), pow(clamp(r.y*2.4,0.0,1.0),0.9));',
+    ' vec3 pantul = mix(mix(kabut, langitAtas, 0.38), mix(langitAtas, kabut, 0.12), pow(clamp(r.y*2.4,0.0,1.0),0.9));',
     ' float sp = max(dot(r, arahSurya), 0.0);',
     ' pantul += warnaSurya*surya*pow(sp,8.0)*0.25;',
     /* warna badan air: gelap di lembah, cahaya menembus puncak ombak */
@@ -1077,7 +1079,7 @@ var air = new THREE.Mesh(airGeo, new THREE.ShaderMaterial({
     '   float sd = 1.0 - smoothstep(0.6, 16.0, dl);',
     '   c = mix(c, warnaDangkal*(0.75 + 0.35*puncakO), sd*0.8);',
     '   c = mix(c, warnaDangkal*vec3(2.1, 1.75, 1.3), (1.0 - smoothstep(0.2, 2.2, dl))*0.45); } }',
-    ' c = mix(c, pantul, clamp(fr, 0.0, 0.92)*(0.55 + 0.45*smoothstep(0.5, 8.0, dl)));',
+    ' c = mix(c, pantul, clamp(fr, 0.0, 0.84)*(0.55 + 0.45*smoothstep(0.5, 8.0, dl)));',
     ' c += warnaSurya*surya*(pow(sp,900.0)*3.5 + pow(sp,120.0)*0.35)*smoothstep(4.0,22.0,jauh);',
     /* buih kecil di puncak ombak, mengalir di sungai */
     ' float buihO = smoothstep(0.9, 0.98, halus*0.7 + tinggiR*0.3 + puncakO*0.08 + (arus > 0.0 ? 0.04 : 0.0))*(1.0 - smoothstep(30.0, 90.0, jauh));',
@@ -1085,18 +1087,43 @@ var air = new THREE.Mesh(airGeo, new THREE.ShaderMaterial({
     /* bayangan lembut di bawah perahu dan buih bekas laju */
     ' for(int i=0;i<2;i++){',
     '  vec4 k = kapal[i]; if(k.z < 0.5) continue;',
-    '  vec2 dd = w.xz - k.xy;',
-    '  c *= 1.0 - 0.4*exp(-(dd.x*dd.x/2.6 + dd.y*dd.y/34.0));',
-    '  float b = dd.y - 5.0;',
-    '  if(b > 0.0 && b < 40.0){',
-    '   float lebar = 1.5 + b*0.36, tepi = abs(abs(dd.x) - lebar);',
-    '   float garis = (1.0 - smoothstep(0.0, 0.6 + b*0.05, tepi))*(1.0 - b/40.0);',
-    '   float tengah = (1.0 - smoothstep(0.0, 1.2 + b*0.06, abs(dd.x)))*max(0.0, 1.0 - b/24.0);',
-    '   float pola = smoothstep(0.25, 0.75, ambil(p*0.19 + vec2(0.0, t*0.05)).w + 0.15);',
-    '   c = mix(c, vec3(0.92,0.98,0.98), clamp((garis*0.9 + tengah*0.6)*pola*k.w, 0.0, 0.85));',
+    '  vec2 dd = w.xz - k.xy, fw = kapalArah[i], sm = vec2(-fw.y, fw.x);',
+    '  float bl = -dot(dd, fw), sx = dot(dd, sm), ax = abs(sx), spd = k.w;',
+    '  if(bl < -12.0 || bl > 75.0 || ax > 34.0) continue;',
+    '  c *= 1.0 - 0.38*exp(-(sx*sx/2.4 + bl*bl/36.0));',
+    '  float nA = ambil(p*0.31 + vec2(t*0.05, -t*0.21)).w, nB = ambil(mat2(0.6,0.8,-0.8,0.6)*p*0.7 + vec2(-t*0.13, t*0.08)).w;',
+    '  float busa = 0.0;',
+    /* buih yang memeluk lambung, gelombang haluan yang terbelah, dan buih di sekeliling dua cadik bambu */
+    '  float s0 = clamp(bl/6.2, -1.0, 1.0), hw = 1.15*pow(max(0.0, 1.0 - s0*s0), 0.55) + 0.06;',
+    '  busa += exp(-pow((ax - hw)/(0.18 + 0.45*spd), 2.0))*spd*(0.45 + 0.7*nB)*(1.0 - smoothstep(5.4, 7.5, abs(bl)));',
+    '  busa += exp(-(sx*sx/(0.5 + spd) + (bl + 6.4)*(bl + 6.4)/0.9))*spd*1.2;',
+    '  float bh = -bl - 6.2; if(bh < 0.0 && bh > -14.0){ float ah = ax - 0.3 - (-bh)*0.42; busa += exp(-ah*ah/0.12)*spd*(1.0 + bh/14.0)*0.8*(0.5 + nA)*(1.0 - smoothstep(-1.2, 0.0, bh)); }',
+    '  busa += exp(-pow((ax - 2.75)/(0.12 + 0.2*spd), 2.0))*spd*0.7*(0.4 + nB)*(1.0 - smoothstep(4.4, 5.6, abs(bl)));',
+    '  float bo = bl - 4.4; if(bo > 0.0 && bo < 14.0){ float eo = abs(ax - 2.75) - 0.12 - bo*0.3; busa += exp(-eo*eo/0.08)*spd*(1.0 - bo/14.0)*0.55*(0.4 + nA)*smoothstep(0.0, 1.2, bo); }',
+    /* gelombang Kelvin di belakang buritan: dua lengan berbuih membentuk sudut sekitar 19 derajat,
+       di dalamnya punggung-punggung gelombang miring yang ikut membelokkan pantulan cahaya */
+    '  float b = bl - 5.6;',
+    '  if(b > 0.0){',
+    '   float umur = (1.0 - smoothstep(10.0, 70.0, b))*smoothstep(0.0, 2.5, b), lebar = 1.3 + b*0.354, tepi = ax - lebar;',
+    '   float lengan = (1.0 - smoothstep(0.0, 0.5 + b*0.05, abs(tepi + 0.25)))*umur;',
+    '   busa += lengan*spd*smoothstep(0.25, 0.75, nA*0.7 + nB*0.5 - b*0.006)*1.1;',
+    '   float dalamV = (1.0 - smoothstep(-1.0, 2.0 + b*0.06, tepi))*umur*spd;',
+    '   float ph = (b*0.55 + ax*1.6)*2.3, ph2 = b*1.25;',
+    '   float am = dalamV*(0.5 + 0.5*smoothstep(-4.0 - b*0.2, 0.0, tepi));',
+    '   vec2 gb = (-fw*0.55 + sm*sign(sx)*1.6)*cos(ph)*2.3*0.06*am + (-fw)*cos(ph2)*1.25*0.03*dalamV;',
+    '   g += gb; vec3 nk = normalize(vec3(-gb.x, 1.0, -gb.y));',
+    '   c += (pantul - c)*clamp(dot(nk.xz, -v.xz)*1.5, -0.25, 0.35)*am;',
+    /* air teraduk di tengah jejak: lebih terang kehijauan karena gelembung, lalu buih yang pecah-pecah */
+    '   float tengah = (1.0 - smoothstep(0.0, 1.4 + b*0.09, ax))*(1.0 - smoothstep(4.0, 38.0, b))*smoothstep(-1.5, 2.0, b)*spd;',
+    '   c = mix(c, c*1.12 + vec3(0.04,0.11,0.1), tengah*0.5);',
+    '   busa += tengah*smoothstep(0.32, 0.78, nB*0.65 + nA*0.45 - b*0.01)*1.2;',
     '  }',
+    '  c = mix(c, vec3(0.93,0.985,0.985), clamp(busa, 0.0, 0.9));',
     ' }',
-    ' if(dl < 3.0){ float pecah = sin(dl*5.0 - t*1.7 + halus*3.0)*0.5 + 0.5; float garisP = smoothstep(0.62, 0.92, pecah)*(1.0 - smoothstep(1.2, 3.0, dl));',
+    ' if(mutu > -0.5 && dl < 6.0){ vec2 qc = w.xz*0.16; float k1 = ambil(qc + vec2(t*0.031, t*0.017)).w, k2 = ambil(mat2(0.8,0.6,-0.6,0.8)*qc*1.3 - vec2(t*0.022, -t*0.027)).w;',
+    '  float kaus = pow(1.0 - abs(k1 - k2), 9.0); c += warnaSurya*surya*kaus*0.32*(1.0 - smoothstep(0.4, 6.0, dl))*smoothstep(0.05, 0.5, dl)*(1.0 - smoothstep(40.0, 140.0, jauh)); }',
+    ' if(dl < 3.0){ float renda = smoothstep(0.38, 0.66, ambil(w.xz*0.21 + vec2(t*0.015, 0.0)).w*0.55 + ambil(w.xz*0.57 - vec2(0.0, t*0.03)).w*0.45);',
+    '  float pecah = sin(dl*5.0 - t*1.7 + halus*3.0)*0.5 + 0.5; float garisP = smoothstep(0.62, 0.92, pecah)*(1.0 - smoothstep(1.2, 3.0, dl))*(0.35 + 0.65*renda);',
     '  float bibir = 1.0 - smoothstep(0.05, 0.55, dl); c = mix(c, vec3(0.93,0.97,0.97), clamp((garisP*0.75 + bibir*0.7)*(0.6 + 0.6*tinggiR), 0.0, 0.9)*(1.0 - smoothstep(60.0, 260.0, jauh))); }',
     ' float garisT = 0.7 + 0.3*sin(w.x*2.7+sin(w.x*6.1)*1.5)*sin(w.z*1.6-t*9.0+w.x);',
     ' c = mix(c, vec3(0.93,0.99,1.0), clamp(curam*garisT*1.3, 0.0, 0.95));',
@@ -1990,8 +2017,13 @@ function geoBadan(baju, celana, ikat, berdiri){
 function geoLenganAtas(baju){
   return gabung([ruas(_v(0,0,0), _v(0,0.13,0), 0.058, 0.052, baju), ruas(_v(0,0.11,0), _v(0,0.3,0), 0.045, 0.038, KULIT), {geo:gBola, warna:KULIT, m:mx(0,0.3,0, 0.038,0.038,0.038)}]);
 }
-function geoLenganBawah(){
-  return gabung([ruas(_v(0,0,0), _v(0,0.26,0), 0.037, 0.03, KULIT), {geo:gBola, warna:KULIT, m:mx(0,0.3,0.0, 0.034,0.05,0.022)}]);
+function geoLenganBawah(kulit){
+  var k = kulit || KULIT;
+  /* lengan bawah, pergelangan, telapak, jari yang sedikit menekuk, dan ibu jari */
+  return gabung([ruas(_v(0,0,0), _v(0,0.25,0), 0.038, 0.029, k), {geo:gBola, warna:k, m:mx(0,0.255,0, 0.03,0.022,0.026)},
+    {geo:gBola, warna:k, m:mx(0,0.295,0.002, 0.036,0.046,0.016)},
+    {geo:gBola, warna:k, m:mx(0,0.345,0.012, 0.032,0.03,0.014, 0.5,0,0)},
+    {geo:gBola, warna:k, m:mx(0.03,0.29,0.012, 0.012,0.03,0.012, 0.6,0,-0.5)}]);
 }
 function geoDayung(hias){
   var daun = new THREE.SphereGeometry(1,14,10);
@@ -2166,6 +2198,10 @@ function gerakPerahu(p, x, d, belok, t, dt, naik, dongak, oleng){
   else if(f < 1){ var v = (f-0.55)/0.45, e2 = v*v*(3-2*v); a = -0.5 + 1.05*e2; th = 0.5 + 0.42*Math.sin(v*Math.PI); ang = 0.1*Math.sin(v*Math.PI); lean = 0.1 - 0.32*e2; tarik = 1 - e2; }
   else { a = 0.55; th = 0.62; ang = 0.03; lean = -0.22; tarik = 0; }
   if(p.fLalu !== Math.round(f*60)){ p.fLalu = Math.round(f*60); p.animasi(a, th, ang, lean, tarik); }
+  /* cipratan: saat bilah dayung masuk air dan saat ditarik keluar */
+  var fasa = f < 0.55 ? 0 : f < 1 ? 1 : 2;
+  if(p.fasaLalu !== undefined && fasa !== p.fasaLalu && fasa < 2 && dt > 0) cipratDayung(p, fasa === 0 ? 'masuk' : 'keluar', dt);
+  p.fasaLalu = fasa;
   p.kibar.forEach(function(k,i){ k.rotation.y = -Math.PI/2 + Math.sin(t*7+i)*0.22; });
 }
 
@@ -2187,6 +2223,69 @@ function gambarBuih(dt){
     var k = 0.6*(1-u); mBuihI.setColorAt(i, wBuih.setRGB(k,k,k));
   });
   mBuihI.instanceMatrix.needsUpdate = true; if(mBuihI.instanceColor) mBuihI.instanceColor.needsUpdate = true;
+}
+
+/* Cipratan dayung: butiran air yang terlempar lalu jatuh oleh gravitasi, dan cincin buih yang melebar di permukaan.
+   Posisi dihitung dari bilah dayung tiap pendayung dalam kerangka perahu lalu dipindah ke dunia. */
+var CIPRAT = (function(){
+  var N = 420, pos = new Float32Array(N*3), vel = new Float32Array(N*3), umur = new Float32Array(N), lama = new Float32Array(N);
+  for(var i=0;i<N;i++){ pos[i*3+1] = -1e4; umur[i] = 9; lama[i] = 1; }
+  var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  var titik = new THREE.Points(geo, new THREE.PointsMaterial({color:0xeefcff, size:0.11, transparent:true, opacity:0.9, depthWrite:false}));
+  titik.frustumCulled = false; scene.add(titik);
+  /* cincin buih: tekstur lingkaran lembut berlubang, dibuat di kanvas */
+  var cv = document.createElement('canvas'); cv.width = cv.height = 64; var q = cv.getContext('2d'), gr = q.createRadialGradient(32,32,4,32,32,31);
+  gr.addColorStop(0,'rgba(255,255,255,0.15)'); gr.addColorStop(0.55,'rgba(255,255,255,0.85)'); gr.addColorStop(0.75,'rgba(255,255,255,0.5)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  q.fillStyle = gr; q.fillRect(0,0,64,64);
+  for(var k=0;k<70;k++){ q.fillStyle = 'rgba(0,0,0,' + (0.25 + Math.random()*0.4) + ')'; q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(Math.random()*64, Math.random()*64, 1 + Math.random()*3, 0, 7); q.fill(); }
+  var M = 64, gC = new THREE.PlaneGeometry(1,1); gC.rotateX(-Math.PI/2);
+  var cincin = new THREE.InstancedMesh(gC, new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0.6}), M);
+  cincin.frustumCulled = false; cincin.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(cincin);
+  var C = []; for(var j=0;j<M;j++){ C.push({x:0, y:0, z:0, umur:9, lama:1, besar:1, r:0}); cincin.setMatrixAt(j, nolM); }
+  return {N:N, pos:pos, vel:vel, umur:umur, lama:lama, geo:geo, titik:titik, cincin:cincin, C:C, gi:0, gc:0, v:new THREE.Vector3(), d:new THREE.Vector3(), m:new THREE.Matrix4(), aktif:0};
+})();
+var ZB_DAYUNG = [-3.3,-1.8,-0.3,1.2,2.7];
+function cipratDayung(p, jenis, dt){
+  if(GRAFIK === 'minim' || !p.g.visible) return;
+  var C = CIPRAT; p.g.updateMatrixWorld();
+  var mw = p.g.matrixWorld, cam = camera.position;
+  C.v.set(0,0,0).applyMatrix4(mw); if(C.v.distanceToSquared(cam) > 110*110) return;
+  /* kecepatan perahu diwariskan ke butiran */
+  var vx = 0, vz = 0; if(p.posLalu){ vx = (C.v.x - p.posLalu[0])/Math.max(dt, 0.016); vz = (C.v.z - p.posLalu[1])/Math.max(dt, 0.016); if(Math.hypot(vx, vz) > 30){ vx = vz = 0; } }
+  p.posLalu = [C.v.x, C.v.z];
+  var masuk = jenis === 'masuk', nTitik = rendah() ? 3 : masuk ? 5 : 9;
+  ZB_DAYUNG.forEach(function(z){ [-1,1].forEach(function(s){
+    var lx = s*1.55, lz = masuk ? z - 0.9 : z + 0.7;
+    C.v.set(lx, -0.06, lz).applyMatrix4(mw);
+    for(var n=0;n<nTitik;n++){
+      var i = C.gi++ % C.N, kuat = masuk ? 0.6 : 1;
+      C.d.set(s*(0.3 + Math.random()*1.1)*kuat, (1.4 + Math.random()*2.4)*kuat, (masuk ? -0.4 : 0.6 + Math.random()*1.6)*kuat).transformDirection(mw).multiplyScalar(Math.hypot(s*0.7, 2.6*kuat, 1.1));
+      C.pos[i*3] = C.v.x + (Math.random() - 0.5)*0.25; C.pos[i*3+1] = C.v.y + 0.05; C.pos[i*3+2] = C.v.z + (Math.random() - 0.5)*0.25;
+      C.vel[i*3] = C.d.x + vx*0.85; C.vel[i*3+1] = Math.abs(C.d.y); C.vel[i*3+2] = C.d.z + vz*0.85;
+      C.umur[i] = 0; C.lama[i] = 0.5 + Math.random()*0.45;
+    }
+    var c = C.C[C.gc++ % C.C.length]; c.x = C.v.x; c.y = C.v.y + 0.04; c.z = C.v.z; c.umur = 0; c.lama = masuk ? 1.1 : 1.6; c.besar = masuk ? 0.7 : 1.05; c.r = Math.random()*6.28;
+  }); });
+  C.aktif = 2.5;
+}
+function gambarCiprat(dt){
+  var C = CIPRAT; if(C.aktif <= 0) return; C.aktif -= dt;
+  dt = Math.min(dt, 0.05);
+  for(var i=0;i<C.N;i++){
+    if(C.umur[i] >= C.lama[i]){ if(C.pos[i*3+1] > -1e3) C.pos[i*3+1] = -1e4; continue; }
+    C.umur[i] += dt; C.vel[i*3+1] -= 9.8*dt;
+    C.vel[i*3] *= 1 - dt*0.8; C.vel[i*3+2] *= 1 - dt*0.8;
+    C.pos[i*3] += C.vel[i*3]*dt; C.pos[i*3+1] += C.vel[i*3+1]*dt; C.pos[i*3+2] += C.vel[i*3+2]*dt;
+  }
+  C.geo.attributes.position.needsUpdate = true;
+  C.C.forEach(function(c, j){
+    c.umur += dt; var u = c.umur/c.lama;
+    if(u >= 1){ C.cincin.setMatrixAt(j, nolM); return; }
+    var sk = c.besar*(0.35 + Math.sqrt(u)*1.3);
+    C.m.makeRotationY(c.r).scale(C.d.set(sk, 1, sk)).setPosition(c.x, c.y, c.z); C.cincin.setMatrixAt(j, C.m);
+    var k = Math.min(1, u*6)*(1 - u)*(1 - u); C.cincin.setColorAt(j, wBuih.setRGB(k*0.9, k, k));
+  });
+  C.cincin.instanceMatrix.needsUpdate = true; if(C.cincin.instanceColor) C.cincin.instanceColor.needsUpdate = true;
 }
 
 /* ---------- Suara ---------- */
@@ -3301,7 +3400,7 @@ function bingkai(){
     if(mode === 'menu'){ S.x = 0; S.d = 14; S.dl = 18; if(Math.floor(tDunia/1.5) !== Math.floor((tDunia-dt)/1.5)){ kamu.kayuh = 0; lawan.kayuh = 0; } }
     if(mode === 'hasil'){ P.forEach(function(p){ p.d += 2.5*dt; }); S.dl += 2.5*dt; }
     if(dunia.jelajah){
-      gerakJelajah(dt); gambarBuih(dt);
+      gerakJelajah(dt); gambarBuih(dt); gambarCiprat(dt);
       S.pacu += ((mode === 'main' && S.sprint > 0 ? 1 : 0) - S.pacu)*Math.min(1,dt*4);
     } else {
     var berdua = P.length > 1;
@@ -3314,13 +3413,14 @@ function bingkai(){
     [[kamu, S, l1], [lawan, kedua, l2]].forEach(function(a, i){
       var laju = mode === 'menu' ? 0.35 : Math.min(1, (a[1].v||0)/7);
       airUni.kapal.value[i].set(a[0].g.position.x, a[0].g.position.z, 1, a[2].naik > 0.6 ? 0 : laju*Math.max(0, 1 - a[2].naik));
+      var ry = a[0].g.rotation.y; airUni.kapalArah.value[i].set(-Math.sin(ry), -Math.cos(ry));
     });
     var ketukan = mode==='main' ? Math.max(0, 1 - ((nK(S.t)%1)+1)%1*4) : 0;
     kamu.penabuh.rotation.x = -ketukan*0.3; kamu.tifa.scale.setScalar(1+ketukan*0.18);
     lawan.penabuh.rotation.x = -ketukan*0.3; lawan.tifa.scale.setScalar(1+ketukan*0.18);
     
     
-    gambarBuih(dt);
+    gambarBuih(dt); gambarCiprat(dt);
     P.forEach(function(p){
       p.guncang = Math.max(0, p.guncang - dt*2.5); p.camX += (p.x - p.camX)*Math.min(1,dt*5);
       /* sudut pandang melebar sedikit saat melesat */
@@ -3965,7 +4065,7 @@ function siapkanPasca(){
       ' float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.1);',
       ' c = c*(1.0 + 0.12*(1.0 - l));',
       ' c = mix(c, c*vec3(1.05, 0.97, 0.88), dalam*0.5);',
-      ' float v = smoothstep(1.15, 0.3, length(vUv - 0.5)*1.5); c *= mix(1.0, v, 0.22 + dalam*0.25);',
+      ' float v = (1.0 - smoothstep(0.3, 1.15, length(vUv - 0.5)*1.5)); c *= mix(1.0, v, 0.22 + dalam*0.25);',
       ' gl_FragColor = vec4(c, 1.0); }'].join('\n')});
   var adeganS = new THREE.Scene(), adeganG = new THREE.Scene();
   adeganS.add(new THREE.Mesh(geo, matS)); adeganG.add(new THREE.Mesh(geo, matG));
@@ -4951,7 +5051,7 @@ function gerakJelajah(dt){
   kamu.g.rotation.y += -J.h;
   var ketukan = mode === 'main' && !J.kaki ? Math.max(0, 1 - ((nK(S.t)%1)+1)%1*4) : 0;
   kamu.penabuh.rotation.x = -ketukan*0.3; kamu.tifa.scale.setScalar(1 + ketukan*0.18);
-  airUni.kapal.value[0].set(kamu.g.position.x, kamu.g.position.z, 1, Math.min(1, S.v/7));
+  airUni.kapal.value[0].set(kamu.g.position.x, kamu.g.position.z, 1, Math.min(1, S.v/7)); airUni.kapalArah.value[0].set(f[0], f[1]);
   airUni.kapal.value[1].set(0,0,0,0);
   /* bot dan pemain lain dikelompokkan per warna */
   var isi = {};
@@ -5281,25 +5381,115 @@ function sapaJ(){
 /* ---------- berjalan kaki di darat ---------- */
 function posJ(){ return J && J.kaki ? J.kaki : J; }
 var pejalan = null, stikV = [0,0], tombolKaki = {};
+/* ---------- orang berjalan: pemain dan penduduk ----------
+   Kerangka: akar (telapak di y=0) > pinggul > paha > lutut > pergelangan kaki > telapak,
+   pinggul > badan > leher/kepala dan bahu > siku. Kepala, telapak, dan pinggul punya sendi sendiri
+   sehingga kepala bisa menjaga pandangan tetap datar, telapak menapak rata lalu menjinjit saat menolak,
+   dan pinggul berayun berlawanan dengan bahu seperti orang sungguhan. */
+var KULIT_ORANG = [0x8d5a3b, 0x7a4b30, 0xa06a46, 0x6b4129, 0xb47a52];
+function geoTubuhPejalan(baju, celana, ikat, kulit, rok){
+  var B = [], b = function(warna,x,y,z,sx,sy,sz,rx,ry,rz){ B.push({geo:gBola, warna:warna, m:mx(x,y,z,sx,sy,sz,rx,ry,rz)}); };
+  var gelapB = new THREE.Color(baju).multiplyScalar(0.72).getHex();
+  /* panggul bercelana, ikat pinggang, dan kain sarung pendek bermotif warna ikat kepala */
+  b(celana, 0,0.08,0.01, 0.168,0.11,0.13);
+  B.push({geo:new THREE.CylinderGeometry(0.152,0.176,0.22,18,1,true), warna:ikat, m:mx(0,0.02,0.005, 1,1,0.85)});
+  if(rok){ B.push({geo:new THREE.CylinderGeometry(0.17,0.27,0.56,20,1,true), warna:ikat, m:mx(0,-0.17,0.0, 1,1,0.9)});
+    B.push({geo:new THREE.CylinderGeometry(0.271,0.275,0.04,20,1,true), warna:new THREE.Color(ikat).multiplyScalar(0.6).getHex(), m:mx(0,-0.43,0.0, 1,1,0.9)}); }
+  B.push({geo:new THREE.TorusGeometry(0.153,0.018,6,20), warna:0x3a2616, m:mx(0,0.135,0.005, 1,0.85,1, Math.PI/2,0,0)});
+  B.push({geo:gKotak, warna:0xb08a3a, m:mx(0,0.135,-0.13, 0.05,0.035,0.012)});
+  /* badan baju: dada, punggung, kerah, kancing, saku */
+  var tubuh = new THREE.LatheGeometry([[0.148,0.1],[0.14,0.17],[0.132,0.27],[0.15,0.39],[0.166,0.49],[0.16,0.56],[0.12,0.615],[0.052,0.645]].map(function(a){ return new THREE.Vector2(a[0],a[1]); }), 22);
+  B.push({geo:tubuh, warna:baju, m:mx(0,0,0, 1.28,1,0.82)});
+  [-1,1].forEach(function(s){ b(baju, s*0.18,0.555,0, 0.064,0.056,0.066);
+    B.push({geo:gKotak, warna:gelapB, m:mx(s*0.035,0.6,-0.105, 0.06,0.012,0.05, -0.9,0,s*0.5)}); });
+  for(var i=0;i<4;i++) b(0xe9e2d2, 0,0.52 - i*0.1,-0.137 + i*0.003, 0.009,0.009,0.005);
+  B.push({geo:gKotak, warna:gelapB, m:mx(0,0.33,-0.131, 0.006,0.4,0.004)});
+  B.push({geo:gKotak, warna:gelapB, m:mx(-0.085,0.45,-0.128, 0.07,0.06,0.006)});
+  /* leher */
+  B.push(ruas(_v(0,0.59,0), _v(0,0.71,-0.01), 0.05, 0.044, kulit));
+  return gabung(B);
+}
+/* kepala dengan titik putar di pangkal leher (0,0,0); jenis: ikat, peci, caping, kerudung, rambut */
+function geoKepala(ikat, kulit, jenis, rambutW){
+  var B = [], b = function(warna,x,y,z,sx,sy,sz,rx,ry,rz){ B.push({geo:gBola, warna:warna, m:mx(x,y,z,sx,sy,sz,rx,ry,rz)}); }, R = rambutW || RAMBUT;
+  var y0 = -0.70;
+  b(kulit, 0,0.82+y0,-0.012, 0.092,0.112,0.102);
+  b(kulit, 0,0.758+y0,-0.045, 0.07,0.05,0.066);          /* rahang dan dagu */
+  b(kulit, 0,0.742+y0,-0.08, 0.03,0.022,0.022);
+  [-1,1].forEach(function(s){ b(kulit, s*0.058,0.79+y0,-0.07, 0.03,0.03,0.025); });  /* pipi */
+  var hidung = new THREE.ConeGeometry(0.02,0.05,6); hidung.rotateX(-Math.PI/2); B.push({geo:hidung, warna:kulit, m:mx(0,0.803+y0,-0.115, 1,1,1)});
+  b(kulit, 0,0.788+y0,-0.11, 0.022,0.014,0.016);
+  [-1,1].forEach(function(s){
+    b(kulit, s*0.092,0.812+y0,-0.002, 0.016,0.03,0.022);                     /* telinga */
+    b(0xf2ede4, s*0.034,0.832+y0,-0.094, 0.016,0.011,0.008);                 /* mata */
+    b(0x1a120c, s*0.034,0.832+y0,-0.1, 0.008,0.008,0.006);
+    B.push({geo:gKotak, warna:R, m:mx(s*0.036,0.853+y0,-0.1, 0.04,0.01,0.012, 0,0,-s*0.14)});   /* alis */
+  });
+  B.push({geo:gKotak, warna:0x6e3a2a, m:mx(0,0.766+y0,-0.104, 0.036,0.007,0.008)});   /* bibir */
+  /* rambut: tudung belakang dan cambang */
+  B.push({geo:gTopi, warna:R, m:mx(0,0.832+y0,0.006, 0.099,0.112,0.108, -0.34,0,0)});
+  [-1,1].forEach(function(s){ b(R, s*0.083,0.84+y0,0.02, 0.022,0.05,0.06); });
+  if(jenis === 'peci'){
+    B.push({geo:new THREE.CylinderGeometry(0.094,0.1,0.085,20), warna:0x15161a, m:mx(0,0.9+y0,0.0, 1,1,1.08, -0.08,0,0)});
+    B.push({geo:new THREE.CylinderGeometry(0.094,0.094,0.006,20), warna:0x2a2b30, m:mx(0,0.944+y0,-0.003, 1,1,1.08, -0.08,0,0)});
+  } else if(jenis === 'caping'){
+    B.push({geo:new THREE.ConeGeometry(0.27,0.15,22,1,true), warna:0xd8bf7a, m:mx(0,0.95+y0,0.0, 1,1,1)});
+    B.push({geo:new THREE.TorusGeometry(0.095,0.012,6,18), warna:0x8a6a32, m:mx(0,0.9+y0,0.0, 1,1,1, Math.PI/2,0,0)});
+  } else if(jenis === 'kerudung'){
+    B.push({geo:new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI*0.62), warna:ikat, m:mx(0,0.826+y0,0.008, 0.11,0.13,0.118, -0.2,0,0)});
+    B.push({geo:new THREE.CylinderGeometry(0.1,0.17,0.17,18,1,true), warna:ikat, m:mx(0,0.7+y0,0.012, 1,1,0.9)});
+  } else if(jenis === 'ikat'){
+    var ikatG = new THREE.TorusGeometry(0.1,0.012,6,22); ikatG.rotateX(Math.PI/2);
+    B.push({geo:ikatG, warna:ikat, m:mx(0,0.884+y0,0.004, 0.98,1,1.08, 0.16,0,0)});
+    B.push({geo:gKotak, warna:ikat, m:mx(0.03,0.866+y0,0.114, 0.045,0.035,0.035)});
+    B.push({geo:gKotak, warna:ikat, m:mx(0.05,0.79+y0,0.132, 0.025,0.12,0.012, 0.3,0,0.25)});
+  } else if(jenis === 'rambutPanjang'){
+    b(R, 0,0.895+y0,-0.01, 0.097,0.055,0.104); b(R, 0,0.885+y0,-0.078, 0.072,0.03,0.04, 0.5,0,0);
+    B.push({geo:new THREE.CylinderGeometry(0.085,0.06,0.3,14), warna:R, m:mx(0,0.7+y0,0.06, 1.1,1,0.7, 0.12,0,0)});
+    var pita = new THREE.TorusGeometry(0.03,0.01,5,10); B.push({geo:pita, warna:ikat, m:mx(0,0.82+y0,0.1, 1,1,1)});
+  } else {
+    b(R, 0,0.9+y0,-0.01, 0.094,0.05,0.1);                                      /* rambut atas */
+    b(R, 0,0.885+y0,-0.075, 0.07,0.03,0.04, 0.5,0,0);                           /* poni */
+  }
+  return gabung(B);
+}
+function geoTelapak(kulit){
+  /* sandal jepit: sol, jari kaki, punggung kaki, dan tali */
+  return gabung([{geo:gKotak, warna:0x2c2622, m:mx(0,-0.058,-0.045, 0.1,0.022,0.25)},
+    {geo:gBola, warna:kulit, m:mx(0,-0.03,-0.055, 0.045,0.032,0.115)},
+    {geo:gBola, warna:kulit, m:mx(0,-0.034,-0.15, 0.04,0.02,0.035)},
+    {geo:gKotak, warna:0xa8322a, m:mx(0,-0.018,-0.09, 0.098,0.012,0.022, 0,0,0)},
+    ruas(_v(0,0.03,0), _v(0,-0.03,-0.01), 0.036, 0.04, kulit)]);
+}
 function buatPejalan(c){
   var g = new THREE.Group(), bOrang = bahanPhong(0xffffff,'kulit',{vertexColors:true, shininess:14, specular:0x1c1612}, true);
-  var celana = new THREE.Color(c.baju).multiplyScalar(0.35).getHex();
-  var badan = new THREE.Mesh(geoBadan(c.baju, celana, c.ikat, true), bOrang); badan.position.y = 0.9; g.add(badan);
-  var kaki = [], lengan = [];
-  var gPaha = gabung([ruas(_v(0,0.02,0), _v(0,-0.46,0), 0.085, 0.062, celana)]);
-  var gBetis = gabung([ruas(_v(0,0,0), _v(0,-0.38,0), 0.06, 0.045, celana), ruas(_v(0,-0.37,0), _v(0,-0.44,0), 0.042, 0.036, KULIT), {geo:gBola, warna:0x3b2a1e, m:mx(0,-0.46,-0.05, 0.055,0.035,0.12)}]);
-  var gAtas = geoLenganAtas(c.baju), gBawah = geoLenganBawah();
+  var kulit = c.kulit || KULIT, celana = c.celana || new THREE.Color(c.baju).multiplyScalar(0.35).getHex();
+  var pinggul = new THREE.Group(); pinggul.position.y = 0.96; g.add(pinggul);
+  var badan = new THREE.Group(); badan.position.y = -0.06; pinggul.add(badan);
+  badan.add(new THREE.Mesh(geoTubuhPejalan(c.baju, celana, c.ikat, kulit, c.rok), bOrang));
+  var leher = new THREE.Group(); leher.position.set(0, 0.70, -0.008); badan.add(leher);
+  leher.add(new THREE.Mesh(geoKepala(c.ikat, kulit, c.kepala || 'ikat', c.rambut), bOrang));
+  var kaki = [], lengan = [], telapak = [];
+  var gPaha = gabung([ruas(_v(0,0.02,0), _v(0,-0.46,0), 0.088, 0.064, celana), {geo:gBola, warna:celana, m:mx(0,-0.44,-0.01, 0.066,0.07,0.068)}]);
+  var gBetis = gabung([ruas(_v(0,0,0), _v(0,-0.2,0.012), 0.062, 0.058, celana), ruas(_v(0,-0.19,0.012), _v(0,-0.25,0.01), 0.06, 0.05, celana),
+    ruas(_v(0,-0.25,0.01), _v(0,-0.42,0), 0.047, 0.036, kulit), {geo:gBola, warna:kulit, m:mx(0,-0.3,0.02, 0.046,0.07,0.044)}]);
+  var gTelapak = geoTelapak(kulit);
+  var gAtas = gabung([ruas(_v(0,0,0), _v(0,0.15,0), 0.062, 0.056, c.baju), ruas(_v(0,0.13,0), _v(0,0.3,0), 0.046, 0.039, kulit), {geo:gBola, warna:kulit, m:mx(0,0.3,0, 0.039,0.039,0.039)},
+    {geo:gBola, warna:kulit, m:mx(0,0.2,0.012, 0.047,0.06,0.042)}]);
+  var gBawah = geoLenganBawah(kulit);
   [-1,1].forEach(function(s){
-    var paha = new THREE.Group(); paha.position.set(s*0.095, 0.96, 0); g.add(paha); paha.add(new THREE.Mesh(gPaha, bOrang));
+    var paha = new THREE.Group(); paha.position.set(s*0.095, 0, 0); pinggul.add(paha); paha.add(new THREE.Mesh(gPaha, bOrang));
     var lutut = new THREE.Group(); lutut.position.y = -0.46; paha.add(lutut); lutut.add(new THREE.Mesh(gBetis, bOrang));
-    kaki.push([paha, lutut]);
+    var tumit = new THREE.Group(); tumit.position.y = -0.44; lutut.add(tumit); tumit.add(new THREE.Mesh(gTelapak, bOrang));
+    kaki.push([paha, lutut, tumit]);
     var bahu = new THREE.Group(); bahu.position.set(s*0.2, 0.55, 0); bahu.rotation.set(Math.PI, 0, -s*0.12); badan.add(bahu); bahu.add(new THREE.Mesh(gAtas, bOrang));
     var siku = new THREE.Group(); siku.position.y = 0.3; bahu.add(siku); siku.add(new THREE.Mesh(gBawah, bOrang)); siku.rotation.x = 0.25;
     lengan.push([bahu, siku]);
   });
   g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   g.visible = false; scene.add(g);
-  return {g:g, badan:badan, kaki:kaki, lengan:lengan, fase:0, amp:0, lariF:0, udara:0, dip:0, dipV:0, pg:{}, t:0, warna:profil.warna};
+  return {g:g, pinggul:pinggul, badan:badan, leher:leher, kaki:kaki, lengan:lengan, fase:0, amp:0, lariF:0, udara:0, dip:0, dipV:0, pg:{}, t:Math.random()*10,
+    warna:profil.warna, tua:!!c.tua, lirik:0, lirikT:2 + Math.random()*3, lirikTuju:0, bobot:0};
 }
 /* Gerak tubuh: langkah mengikuti jarak tempuh (kaki tidak meluncur), sendi memakai pegas sehingga
    lengan dan badan sedikit tertinggal lalu menyusul seperti tubuh sungguhan. Saat jatuh tubuh lemas
@@ -5310,46 +5500,67 @@ function pegasSendi(o, kunci, tuju, dt, kaku, redam){
   for(var i=0;i<n;i++){ p[1] += ((tuju - p[0])*kaku - p[1]*redam)*h; p[0] += p[1]*h; }
   return p[0];
 }
-function animasiPejalan(o, laju, lari, dt, belok, udara, benturan){
+function animasiPejalan(o, laju, lari, dt, belok, udara, benturan, tatap){
   dt = Math.min(dt, 0.05); o.t += dt;
   var ampTuju = Math.min(1, laju/3.2);
   o.amp += (ampTuju - o.amp)*Math.min(1, dt*(ampTuju > o.amp ? 6 : 4));
   o.lariF += ((lari ? 1 : 0) - o.lariF)*Math.min(1, dt*5);
   o.udara += ((udara ? 1 : 0) - o.udara)*Math.min(1, dt*(udara ? 6 : 12));
-  var LF = o.lariF, A = o.amp, U = o.udara;
-  /* satu siklus = dua langkah; panjang langkah bertambah saat berlari */
-  var siklus = 1.5 + 1.2*LF;
-  o.fase += (laju*dt/siklus)*Math.PI*2 + (A < 0.05 ? 0 : 0);
+  var LF = o.lariF, A = o.amp, U = o.udara, diam = 1 - A;
+  /* satu siklus = dua langkah; panjang langkah bertambah saat berlari, orang tua melangkah lebih pendek */
+  var siklus = (1.5 + 1.2*LF)*(o.tua ? 0.8 : 1);
+  o.fase += (laju*dt/siklus)*Math.PI*2;
   if(benturan){ o.dipV -= Math.min(6, benturan)*0.9; }
   o.dipV += (-o.dip*120 - o.dipV*14)*dt; o.dip += o.dipV*dt; o.dip = Math.max(-0.35, Math.min(0.1, o.dip));
   var dip = Math.min(0, o.dip);
+  /* diam: berat badan pindah pelan dari satu kaki ke kaki lain, sesekali menoleh */
+  o.bobot = Math.sin(o.t*0.45)*0.5 + Math.sin(o.t*0.17 + 1.3)*0.5;
+  o.lirikT -= dt; if(o.lirikT <= 0){ o.lirikT = 2.5 + Math.random()*4; o.lirikTuju = Math.random() < 0.35 ? 0 : (Math.random() - 0.5)*1.3; }
+  var bobot = o.bobot*diam*(1 - U);
   var ayunPaha = (0.42 + 0.38*LF)*A, f0 = o.fase;
   var naikTurun = (0.025 + 0.05*LF)*A*(Math.abs(Math.cos(f0)) - 0.6);
-  var napas = Math.sin(o.t*1.9)*0.006*(1 - A);
-  var tinggiBadan = naikTurun + napas + dip*0.8 - 0.04*LF*A;
+  var napas = Math.sin(o.t*1.9)*0.006*diam;
+  var tinggiBadan = naikTurun + napas + dip*0.8 - 0.04*LF*A - Math.abs(bobot)*0.012;
   o.kaki.forEach(function(k, i){
-    var f = f0 + (i ? Math.PI : 0);
+    var f = f0 + (i ? Math.PI : 0), sisi = i ? 1 : -1;
     var paha = Math.sin(f)*ayunPaha - 0.12*LF*A - dip*0.9;
     var lutut = (Math.max(0, Math.cos(f - 0.5)) * (0.75 + 0.85*LF) + 0.08)*A + 0.04 - dip*1.9;
+    /* kaki yang tidak menahan berat saat diam sedikit menekuk */
+    lutut += Math.max(0, -bobot*sisi)*0.16;
     /* pose melayang: satu kaki ke depan, satu menjuntai */
     paha = paha*(1 - U) + U*(i ? -0.5 : 0.35); lutut = lutut*(1 - U) + U*(i ? 0.25 : 0.9);
-    k[0].rotation.x = pegasSendi(o, 'p' + i, paha, dt, 260, 26);
-    k[1].rotation.x = -pegasSendi(o, 'l' + i, lutut, dt, 300, 26);
-    k[0].position.y = 0.96 + tinggiBadan;
-    var l = o.lengan[i], sisi = i ? 1 : -1;
+    var pR = pegasSendi(o, 'p' + i, paha, dt, 260, 26), lR = -pegasSendi(o, 'l' + i, lutut, dt, 300, 26);
+    k[0].rotation.x = pR; k[1].rotation.x = lR;
+    k[0].rotation.z = sisi*0.03*(1 - A) + sisi*bobot*0.03;
+    /* telapak: rata saat menapak, tumit naik saat menolak, ujung terangkat saat mengayun dan saat tumit mendarat */
+    var tolak = Math.max(0, -Math.sin(f))*Math.max(0, Math.cos(f))*4, ayun = Math.max(0, Math.sin(f))*Math.max(0, Math.cos(f))*4;
+    var gulir = A*(-0.55*tolak*(1 + 0.5*LF) + 0.22*ayun) - U*0.45;
+    k[2].rotation.x = pegasSendi(o, 't' + i, -(pR + lR) + gulir, dt, 400, 30);
+    var l = o.lengan[i];
     var bahuX = -Math.sin(f)*(0.38 + 0.55*LF)*A + 0.06*LF;
-    var siku = 0.2 + (0.18 + 1.1*LF)*A + 0.05*Math.sin(o.t*1.3 + i)*(1 - A);
+    var siku = 0.2 + (0.18 + 1.1*LF)*A + 0.05*Math.sin(o.t*1.3 + i)*diam;
     var buka = 0.12 + 0.05*LF*A + U*1.1 + Math.max(0, -dip)*0.8;
+    if(o.tua){ bahuX = bahuX*0.6 - 0.1*diam; siku += 0.25*diam; }
     bahuX = bahuX*(1 - U) + U*(i ? -0.9 : 0.5); siku = siku*(1 - U) + U*0.6;
     l[0].rotation.x = Math.PI + pegasSendi(o, 'b' + i, bahuX, dt, 90, 11);
     l[0].rotation.z = -sisi*pegasSendi(o, 'bz' + i, buka, dt, 70, 9);
     l[1].rotation.x = pegasSendi(o, 's' + i, siku, dt, 120, 12);
   });
-  o.badan.position.y = 0.9 + tinggiBadan;
+  /* pinggul: naik turun, berputar mengikuti kaki yang melangkah, dan turun di sisi kaki yang mengayun */
+  o.pinggul.position.y = 0.96 + tinggiBadan;
+  o.pinggul.position.x = pegasSendi(o, 'gx', bobot*0.035, dt, 30, 8);
+  o.pinggul.rotation.y = pegasSendi(o, 'py', Math.sin(f0)*(0.1 + 0.05*LF)*A, dt, 200, 22);
+  o.pinggul.rotation.z = pegasSendi(o, 'pz', Math.cos(f0)*0.045*A*(1 - LF*0.5) - bobot*0.05, dt, 150, 18);
   /* badan memuntir berlawanan dengan pinggul, condong ke depan saat lari, miring saat berbelok */
-  o.badan.rotation.y = pegasSendi(o, 'puntir', -Math.sin(f0)*(0.1 + 0.08*LF)*A, dt, 160, 18);
-  o.badan.rotation.x = pegasSendi(o, 'condong', -(0.04 + 0.2*LF)*A + dip*0.6 + U*0.15, dt, 80, 12);
-  o.badan.rotation.z = pegasSendi(o, 'goyang', Math.sin(f0)*0.035*A, dt, 120, 14);
+  var puntir = pegasSendi(o, 'puntir', -Math.sin(f0)*(0.2 + 0.12*LF)*A, dt, 160, 18);
+  var condong = pegasSendi(o, 'condong', -(0.04 + 0.2*LF)*A + dip*0.6 + U*0.15 - (o.tua ? 0.12 : 0), dt, 80, 12);
+  o.badan.rotation.set(condong, puntir, pegasSendi(o, 'goyang', -Math.cos(f0)*0.03*A + bobot*0.04, dt, 120, 14));
+  /* kepala menjaga pandangan tetap datar dan lurus, sedikit mengangguk tiap langkah, menoleh saat diam atau ke arah belokan */
+  o.lirik += (o.lirikTuju*diam - o.lirik)*Math.min(1, dt*2.2);
+  var toleh = (tatap !== undefined && tatap !== null ? Math.max(-1.1, Math.min(1.1, tatap)) : o.lirik) + Math.max(-0.4, Math.min(0.4, (belok || 0)*0.08));
+  o.leher.rotation.set(pegasSendi(o, 'kx', -condong*0.75 + Math.sin(f0*2)*0.03*A + (o.tua ? 0.1 : 0) + Math.sin(o.t*0.6)*0.02*diam, dt, 140, 16),
+    pegasSendi(o, 'ky', -(puntir + o.pinggul.rotation.y)*0.85 + toleh, dt, 60, 11),
+    pegasSendi(o, 'kz', -o.badan.rotation.z*0.8 - o.pinggul.rotation.z*0.6, dt, 120, 14));
   o.g.rotation.z = pegasSendi(o, 'miring', Math.max(-0.25, Math.min(0.25, -(belok || 0)*0.06*laju/4)), dt, 40, 9);
 }
 /* titik darat terdekat dari perahu, untuk turun */
@@ -5629,10 +5840,12 @@ function gerakPenduduk(dt){
         var a = rng()*Math.PI*2, r = 6 + rng()*(coba > 60 ? 45 : 26), x = K.x + Math.cos(a)*r, z = K.z + Math.sin(a)*r, y = tanahJalan(x, z);
         if(y < 0.6 || Math.abs(tinggiPijak(x, z, y + 0.4) - y) > 0.3) continue;
         var i = PDD.orang.length, bj = BAJU_ORANG[(rng()*BAJU_ORANG.length)|0];
-        var p = buatPejalan({baju:bj[0], ikat:bj[1]}); scene.remove(p.g); DJ.g.add(p.g); p.g.visible = true;
+        var peranI = peranUrut[i], namaP = NAMA_PERAN[peranI], namaO = namaP[(rng()*namaP.length)|0], cewek = /^(Nenek|Ibu|Mama|Kak Fitri|Nona|Putri)/.test(namaO);
+        var jenisK = cewek ? (peranI === 'anak' ? 'rambutPanjang' : 'kerudung') : peranI === 'tetua' ? 'peci' : peranI === 'nelayan' ? 'caping' : peranI === 'anak' ? 'rambut' : (rng() < 0.5 ? 'peci' : 'ikat');
+        var p = buatPejalan({baju:bj[0], ikat:bj[1], kepala:jenisK, rok:cewek, kulit:KULIT_ORANG[(rng()*KULIT_ORANG.length)|0], tua:peranI === 'tetua', rambut:peranI === 'tetua' ? 0x8a8580 : RAMBUT});
+        scene.remove(p.g); DJ.g.add(p.g); p.g.visible = true;
         if(peranUrut[i] === 'anak') p.g.scale.setScalar(0.78);
-        var namaP = NAMA_PERAN[peranUrut[i]];
-        PDD.orang.push({p:p, x:x, z:z, y:y, h:rng()*6.28, rumah:[x, z], tuju:null, tunggu:rng()*3, nama:namaP[(rng()*namaP.length)|0], peran:peranUrut[i], benih:(rng()*1e6)|0, ke:0});
+        PDD.orang.push({p:p, x:x, z:z, y:y, h:rng()*6.28, rumah:[x, z], tuju:null, tunggu:rng()*3, nama:namaO, peran:peranUrut[i], benih:(rng()*1e6)|0, ke:0});
       }
     }
   }
@@ -5647,7 +5860,9 @@ function gerakPenduduk(dt){
         if(ny < 0.5 || Math.abs(ny - o.y) > 0.6){ o.tuju = null; o.tunggu = 1; laju = 0; } else { o.x = nx; o.z = nz; o.y = ny; } }
     } else { o.tunggu -= dt; if(o.tunggu <= 0){ var a = Math.random()*6.28, r = Math.random()*7; o.tuju = [o.rumah[0] + Math.cos(a)*r, o.rumah[1] + Math.sin(a)*r]; } }
     o.p.g.position.set(o.x, o.y, o.z); o.p.g.rotation.y = -o.h;
-    if(dp < 60) animasiPejalan(o.p, laju, false, dt, 0, false, 0);
+    /* penduduk menoleh ke arah pemain yang mendekat */
+    var tatapP = null; if(dp < 9){ var hk3 = Math.atan2(K.x - o.x, -(K.z - o.z)); tatapP = -Math.atan2(Math.sin(hk3 - o.h), Math.cos(hk3 - o.h)); }
+    if(dp < 60) animasiPejalan(o.p, laju, false, dt, 0, false, 0, tatapP);
     o.p.g.visible = dp < 140;
   });
 }
@@ -5912,6 +6127,7 @@ window.koraBicara = function(peran){ var o = PDD.orang.filter(function(x){ retur
 window.koraPijak = function(){ var K = J && J.kaki; if(!K) return null; return {x:K.x, z:K.z, kasar:tanah(K.x,K.z), y:K.y, pijak:tinggiPijak(K.x, K.z, K.y), pijakAtas:tinggiPijak(K.x, K.z, K.y + 1.2), tanah:tanahJalan(K.x, K.z), vy:K.vy, udara:K.diUdara, lt:K.lompatT}; };
 window.koraAngkat = function(h){ if(J && J.kaki){ J.kaki.y += h; J.kaki.vy = -0.01; } };
 window.koraOrbit = function(){ return J ? {orbY:+J.orbY.toFixed(3), orbP:+J.orbP.toFixed(3), zoom:+J.zoom.toFixed(3), yaw:+yawKam().toFixed(3)} : null; };
+window.koraCiprat = CIPRAT; window.koraPutarPerahu = function(dh){ if(!J) return; J.h += dh; J.camYaw = J.h; J.kamP = null; };
 window.koraJelajah = function(){ return J ? {ruang:J.ruang ? (J.ruang.b ? J.ruang.b.nama : 'rumah') : null, misi:J.misi ? {id:J.misi.def.id, tahap:J.misi.tahap, n:J.misi.tujuan.length, kumpul:J.misi.kumpul, teks:$('misiJ').hidden ? '' : $('misiJTeks').textContent} : null, kaki:J.kaki ? {x:J.kaki.x, y:J.kaki.y, z:J.kaki.z, v:J.kaki.v} : null, aksi:$('aksiJ').hidden ? '' : $('aksiJ').textContent, x:J.x, z:J.z, h:J.h, lokasi:J.lokasi, online:!!ruangJ, peer:Object.keys(peerJ).length, bot:DJ.bot.length, kunjung:Object.keys(J.kunjung), tanah:tanah(J.x, J.z), v:S.v, draw:renderer.info.render.calls, segitiga:renderer.info.render.triangles} : null; };
 if(location.hash === '#uji') window.koraPeta = function(id){ var T = TEMPAT.filter(function(t){ return t.id === id; })[0]; return {pv:PV && [PV.cx, PV.cz, PV.s], titik:T && PV ? keLayarPeta(T.x, T.z) : null}; };
 if(location.hash === '#uji') window.koraUkurJ = function(){ var r = {medan:0, petak:0, ubin:Object.keys(DJ.ubin).length, objek:0, O:[DJ.O.x, DJ.O.z]}; Object.keys(DJ.medan.tampil).forEach(function(k){ var n = DJ.medan.tampil[k]; r.petak++; r.medan += n.mesh.geometry.index.count/3; }); Object.keys(DJ.ubin).forEach(function(k){ DJ.ubin[k].mesh.forEach(function(m){ r.objek += m.count; }); }); r.simpul = Object.keys(DJ.medan.simpul).length; r.pekerja = !!pekerjaMedan; return r; };
