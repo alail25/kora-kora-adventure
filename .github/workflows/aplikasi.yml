@@ -94,7 +94,7 @@ jobs:
 
   android:
     name: Aplikasi Android
-    needs: desktop
+    needs: [mesin-rust, uji-game]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
