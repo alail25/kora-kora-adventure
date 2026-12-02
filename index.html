@@ -61,11 +61,13 @@ svg.ik{width:22px;height:22px;fill:currentColor;flex:none}
 #stikBola{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--buih);opacity:.9;box-shadow:0 4px 10px rgba(0,0,0,.3);pointer-events:none}
 #lariJ{position:absolute;right:max(26px,env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;background:var(--pala);color:var(--laut);font-family:var(--judul);font-size:20px;box-shadow:0 5px 0 #9c5d0c}
 #lariJ.tekan{transform:translateY(3px);box-shadow:0 2px 0 #9c5d0c}
+#lompatJ{position:absolute;right:calc(max(26px,env(safe-area-inset-right,0px)) + 104px);bottom:calc(30px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:50%;background:var(--lagun);color:var(--laut);font-family:var(--judul);font-size:16px;box-shadow:0 5px 0 #157a72;touch-action:none}
+#lompatJ:active{transform:translateY(3px);box-shadow:0 2px 0 #157a72}
 @media (orientation:portrait){ #aksiJ{bottom:calc(262px + env(safe-area-inset-bottom,0px))} }
 #app:has(#stik:not([hidden])) #aksiJ{bottom:calc(152px + env(safe-area-inset-bottom,0px));left:auto;right:max(16px,env(safe-area-inset-right,0px));margin:0}
 @media (max-height:520px){ #app:has(#stik:not([hidden])) #aksiJ{bottom:calc(128px + env(safe-area-inset-bottom,0px))} }
 @media (max-width:520px){ #app:has(#kisah:not([hidden])) #petaMini{visibility:hidden} #kisah{top:calc(150px + env(safe-area-inset-top,0px))!important} }
-@media (max-height:520px){ #aksiJ{bottom:calc(132px + env(safe-area-inset-bottom,0px))} #stik{width:112px;height:112px} #lariJ{width:80px;height:80px} }
+@media (max-height:520px){ #aksiJ{bottom:calc(132px + env(safe-area-inset-bottom,0px))} #stik{width:112px;height:112px} #lariJ{width:80px;height:80px} #lompatJ{width:62px;height:62px;right:calc(max(26px,env(safe-area-inset-right,0px)) + 88px)} }
 .labelJ{position:absolute;left:0;top:0;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(4,33,44,.62);color:var(--buih);white-space:nowrap}
 .labelJ.online{background:var(--lagun);color:var(--laut)}
 #kisah{position:absolute;left:0;right:0;margin-inline:auto;top:calc(192px + env(safe-area-inset-top,0px));width:min(360px,calc(100% - 32px));padding:10px 14px;animation:muncul .4s ease both;pointer-events:none}
@@ -312,7 +314,7 @@ input:focus-visible{outline:3px solid var(--pala);outline-offset:2px}
 @keyframes denyut{50%{box-shadow:0 0 0 3px var(--buih),0 0 4px rgba(232,85,61,.4)}}
 @keyframes muncul{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
 /* di PC (mouse + keyboard) tombol sentuh disembunyikan */
-html.pc .kemudi,html.pc #dayung,html.pc #stik,html.pc #lariJ,html.pc .dtombol button:not(.dsprint){display:none!important}
+html.pc .kemudi,html.pc #dayung,html.pc #stik,html.pc #lariJ,html.pc #lompatJ,html.pc .dtombol button:not(.dsprint){display:none!important}
 html.pc #sprint{pointer-events:none} html.pc #sprint b::after{content:" (W)"}
 html.pc #sprint{width:auto;min-width:110px;padding:0 16px;white-space:nowrap}
 #app:has(#kisah:not([hidden])) #petunjukPC,#app:has(.layar:not([hidden])) #petunjukPC{display:none!important}
@@ -394,6 +396,7 @@ html.pc .hanyaHP{display:none} html:not(.pc) .hanyaPC{display:none}
   <button id="aksiJ" hidden>Turun ke darat</button>
   <div id="stik" hidden aria-label="Stik jalan"><div id="stikBola"></div></div>
   <button id="lariJ" hidden aria-label="Lari">Lari</button>
+  <button id="lompatJ" hidden aria-label="Lompat">Lompat</button>
   <canvas id="petaMini" width="232" height="232" hidden></canvas>
   <div id="petunjukPC" hidden></div>
   <div id="kisah" class="kotak" hidden><small>Tempat bersejarah</small><b id="kisahJudul"></b><p id="kisahTeks"></p></div>
@@ -2570,6 +2573,7 @@ function peranTombol(k){
 }
 window.addEventListener('keydown', function(e){
   var k = e.code;
+  if(mode === 'main' && k === 'Space' && dunia && dunia.jelajah && J && J.kaki){ e.preventDefault(); if(!e.repeat) lompat(); return; }
   if(mode==='main'){
     var a = peranTombol(k);
     if(a){
@@ -3274,7 +3278,7 @@ function aturPetunjukPC(){
   if(PC && layarKini === 'main'){
     function k(t, a){ return '<span><kbd>' + t + '</kbd>' + a + '</span>'; }
     if(dunia && dunia.jelajah && J){
-      if(J.kaki) isi = k('W A S D', 'jalan') + k('Shift', 'lari') + k('E', 'aksi') + k('Seret mouse', 'putar kamera') + k('Roda', 'jarak kamera');
+      if(J.kaki) isi = k('W A S D', 'jalan') + k('Shift', 'lari') + k('Spasi', 'lompat') + k('E', 'aksi') + k('Seret mouse', 'putar kamera') + k('Roda', 'jarak kamera');
       else isi = k('Spasi', 'dayung') + k('A D', 'belok') + k('W', 'sprint') + k('E', 'turun ke darat') + k('Seret mouse', 'putar kamera');
     } else if(mode === 'duo') isi = k('A D S W', 'pemain 1') + k('Panah', 'pemain 2');
     else isi = k('Spasi', 'dayung') + k('A D', 'belok') + k('W', 'sprint');
@@ -3675,8 +3679,10 @@ function pasangPetak(n, r){
 }
 /* tinggi tanah persis seperti yang digambar, untuk kaki pemain */
 function tanahJalan(x, z){
-  var terbaik = null, tampil = DJ.medan.tampil;
-  for(var k in tampil){ var n = tampil[k]; if(x >= n.x0 && x < n.x0 + n.uk && z >= n.z0 && z < n.z0 + n.uk && (!terbaik || n.uk < terbaik.uk)) terbaik = n; }
+  /* pakai petak termuat yang paling rinci (bukan hanya yang sedang tampil), supaya tinggi pijakan
+     tidak melompat naik-turun saat petak kasar dan rinci bergantian ditampilkan */
+  var terbaik = null, S2 = DJ.medan.simpul;
+  for(var uk = UK_MIN; uk <= AKAR_UK; uk *= 2){ var n = S2[kunciPetak(Math.floor(x/uk)*uk, Math.floor(z/uk)*uk, uk)]; if(n && n.siap && n.hh){ terbaik = n; break; } }
   if(!terbaik) return tanah(x, z);
   var res = terbaik.res, s = terbaik.uk/res, fx = (x - terbaik.x0)/s, fz = (z - terbaik.z0)/s, ix = Math.min(res-1, Math.floor(fx)), iz = Math.min(res-1, Math.floor(fz));
   fx -= ix; fz -= iz;
@@ -3723,7 +3729,8 @@ function buatUbin(ix, iz){
       if(rumahT.some(function(r){ return Math.hypot(r.x - x, r.z - z) < 13; })) continue;
       var rot = Math.round(rng()*4)*Math.PI/2 + (rng()-0.5)*0.3, cr = Math.cos(rot), sr = Math.sin(rot), yr = -1e9;
       [[-3.6,-4.4],[3.6,-4.4],[3.6,4.4],[-3.6,4.4],[0,-5.4],[0,0]].forEach(function(q){ yr = Math.max(yr, tanah(x + q[0]*cr + q[1]*sr, z - q[0]*sr + q[1]*cr)); });
-      isi.rumah.push([x - x0, yr, z - z0, 1, 1, 1, rot]); rumahT.push({x:x, z:z, y:yr, rot:rot, i:isi.rumah.length - 1});
+      var cat = CAT_RUMAH[Math.floor(rng()*CAT_RUMAH.length)], atp = ATAP_RUMAH[Math.floor(rng()*ATAP_RUMAH.length)];
+      isi.rumah.push([x - x0, yr, z - z0, 1, 1, 1, rot, cat[0], cat[1], cat[2], atp[0], atp[1], atp[2]]); rumahT.push({x:x, z:z, y:yr, rot:rot, i:isi.rumah.length - 1});
     } else if(n < nPohon){
       var s = 0.8 + rng()*0.6;
       if(h < 45 && rng() < 0.7) isi.kelapa.push([x - x0, h - 0.3, z - z0, s, s*(0.9 + rng()*0.4), s, rng()*6.28]);
@@ -3749,7 +3756,7 @@ function buatUbin(ix, iz){
     }
   }
   var mesh = [], R = siapkanRumah(), atapM = null;
-  isi.atap = isi.rumah;
+  isi.atap = isi.rumah.map(function(t){ return t.slice(0, 7).concat(t.length > 10 ? t.slice(10, 13) : []); });
   var wi = new THREE.Color();
   var jenisM = [];
   function bagi(a, n, vi){ return a.filter(function(t, i){ return i % n === vi; }); }
@@ -4417,28 +4424,92 @@ function sasaduDetail(K, x, z, rot, besar){
 
 /* ---------- rumah kampung yang bisa dimasuki (banyak, digambar berkelompok) ---------- */
 var RUMAH = null;
+/* atap perisai (limasan) dengan bubungan memanjang: alas persegi panjang 2a x 2b pada y=0, puncak setinggi t */
+function geoAtapLimas(a, b, t){
+  var r = Math.max(0.05, b - a), P = [], tri = function(p, q, w){ P.push(p[0],p[1],p[2], q[0],q[1],q[2], w[0],w[1],w[2]); };
+  var A = [-a,0,-b], B = [a,0,-b], C = [a,0,b], D = [-a,0,b], R1 = [0,t,-r], R2 = [0,t,r];
+  tri(A, R1, B); tri(C, R2, D);                       /* ujung segitiga */
+  tri(B, R1, R2); tri(B, R2, C); tri(D, R2, R1); tri(D, R1, A);   /* dua bidang panjang */
+  tri(A, B, C); tri(A, C, D);                         /* plafon teritis dari bawah */
+  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
 function siapkanRumah(){
   if(RUMAH) return RUMAH;
-  var K = Kit(), W = 3.2, D = 4.0, h = 3.0, y0 = 0.45, dw = 0xece6d6;
+  var K = Kit(), W = 3.2, D = 4.0, h = 3.0, y0 = 0.45, dw = 0xf1ece0, kayuT = 0x5b3d26, kayuM = 0x6e4a2c;
+  /* pondasi batu kali dan lantai papan */
+  kotakK(K, 'batu', 0x8d877b, 0, (y0 - 1.6)/2, 0, 2*W + 0.36, y0 + 1.6, 2*D + 0.36, 0);
+  taruhK(K, 'batu', gKotak, 0xa39d90, mx(0, y0 - 0.02, 0, 2*W + 0.46, 0.08, 2*D + 0.46));
   lantaiK(K, 'papan', 0x8a6a48, 0, 0, 2*W, 2*D, 0, y0, y0, 2.5);
   tanggaK(K, 'batu', 0x8a8478, 0, -D - 0.6, 1.6, 1.2, -Math.PI/2, 0.02, y0, 2);
+  /* dinding */
   dindingPintuK(K, 'dinding', dw, -W, -D, W, -D, h, 0.18, 1.1, 0.5, 2.15, -1.5);
   dindingK(K, 'dinding', dw, W, -D, W, D, h, 0.18, -1.5); dindingK(K, 'dinding', dw, W, D, -W, D, h, 0.18, -1.5); dindingK(K, 'dinding', dw, -W, D, -W, -D, h, 0.18, -1.5);
   dindingPintuK(K, 'dinding', 0xe0d8c4, -W, 1.2, W, 1.2, h, 0.12, 0.9, 0.7, 2.1, y0);
-  jendelaK(K, -1.9, 1.75, -D - 0.1, 0, 1.0, 1.0); jendelaK(K, 1.9, 1.75, -D - 0.1, 0, 1.0, 1.0); jendelaK(K, W + 0.1, 1.75, 2.6, Math.PI/2, 0.9, 0.9); jendelaK(K, -W - 0.1, 1.75, -1.4, Math.PI/2, 0.9, 0.9);
+  /* lis bawah (plint) dan papan lisplang atas, keliling sisi luar */
+  var lis = function(x, z, sx, sz, y, t, w){ taruhK(K, 'kayu', gKotak, w, mx(x, y, z, sx, t, sz)); };
+  [[-W/2 - 0.33, -D - 0.11, W - 0.66], [W/2 + 0.33, -D - 0.11, W - 0.66]].forEach(function(q){ lis(q[0], q[1], q[2], 0.06, y0 + 0.32, 0.5, 0xb7a98c); });
+  lis(0, D + 0.11, 2*W, 0.06, y0 + 0.32, 0.5, 0xb7a98c); lis(W + 0.11, 0, 0.06, 2*D, y0 + 0.32, 0.5, 0xb7a98c); lis(-W - 0.11, 0, 0.06, 2*D, y0 + 0.32, 0.5, 0xb7a98c);
+  lis(0, -D - 0.12, 2*W + 0.3, 0.08, h - 0.12, 0.24, kayuM); lis(0, D + 0.12, 2*W + 0.3, 0.08, h - 0.12, 0.24, kayuM);
+  lis(W + 0.12, 0, 0.08, 2*D + 0.3, h - 0.12, 0.24, kayuM); lis(-W - 0.12, 0, 0.08, 2*D + 0.3, h - 0.12, 0.24, kayuM);
+  /* tiang sudut kayu */
+  [[-W, -D], [W, -D], [W, D], [-W, D]].forEach(function(q){ taruhK(K, 'kayu', gKotak, kayuT, mx(q[0], (y0 + h)/2, q[1], 0.26, h - y0, 0.26)); });
+  /* jendela dengan kusen, ambang, dan daun jendela krepyak yang terbuka */
+  function jendelaLengkap(x, z, rot, lb, tg){
+    var y = 1.75, c = Math.cos(rot), s = Math.sin(rot), nx = -s, nz = -c; /* arah keluar untuk rot 0 adalah -z */
+    if(rot !== 0){ nx = x > 0 ? 1 : -1; nz = 0; }
+    jendelaK(K, x, y, z, rot, lb, tg);
+    taruhK(K, 'kayu', gKotak, 0x4a3220, mx(x + nx*0.08, y - tg/2 - 0.14, z + nz*0.08, lb + 0.4, 0.08, 0.2, 0, rot, 0));   /* ambang */
+    taruhK(K, 'kayu', gKotak, 0x4a3220, mx(x + nx*0.04, y + tg/2 + 0.16, z + nz*0.04, lb + 0.36, 0.1, 0.14, 0, rot, 0));  /* kepala */
+    var ux = c, uz = -s; /* sepanjang dinding */
+    [-1, 1].forEach(function(sisi){
+      var px = x + ux*sisi*(lb/2 + 0.27) + nx*0.12, pz = z + uz*sisi*(lb/2 + 0.27) + nz*0.12;
+      taruhK(K, 'kayu', gKotak, 0x2f6b5a, mx(px, y, pz, lb/2 + 0.02, tg + 0.1, 0.05, 0, rot + sisi*0.35, 0));
+      for(var i=0;i<4;i++) taruhK(K, 'kayu', gKotak, 0x24574a, mx(px + nx*0.03, y - tg/2 + 0.15 + i*(tg - 0.2)/3, pz + nz*0.03, lb/2 - 0.05, 0.035, 0.03, 0, rot + sisi*0.35, 0));
+    });
+  }
+  jendelaLengkap(-1.9, -D - 0.1, 0, 1.0, 1.0); jendelaLengkap(1.9, -D - 0.1, 0, 1.0, 1.0);
+  jendelaLengkap(W + 0.1, 2.6, Math.PI/2, 0.9, 0.9); jendelaLengkap(-W - 0.1, -1.4, Math.PI/2, 0.9, 0.9);
+  jendelaLengkap(-W - 0.1, 2.6, Math.PI/2, 0.9, 0.9); jendelaK(K, 1.6, 1.75, D + 0.1, 0, 0.8, 0.8);
+  /* daun pintu terbuka ke dalam dan lampu teras */
+  taruhK(K, 'kayu', gKotak, 0x6b3f22, mx(0.55 + 0.02, (y0 + 2.15)/2, -D + 0.5, 0.06, 2.15 - y0, 1.0, 0, 0, 0));
+  taruhK(K, 'logam', gKotak, 0x2a2a2a, mx(0.95, 2.45, -D - 0.16, 0.16, 0.22, 0.12)); taruhK(K, 'kaca', gKotak, 0xffe3a0, mx(0.95, 2.4, -D - 0.24, 0.12, 0.16, 0.06));
+  /* teras beratap di depan pintu: dua tiang, pagar rendah di sisi tangga */
+  [-1.15, 1.15].forEach(function(px){
+    kotakK(K, 'kayu', kayuT, px, (h - 0.3)/2, -D - 1.55, 0.16, h - 0.3, 0.16, 0, h, -1e9);
+    taruhK(K, 'batu', gKotak, 0x9b9588, mx(px, 0.08, -D - 1.55, 0.36, 0.3, 0.36));
+    kotakK(K, 'kayu', kayuM, px, 0.85, -D - 0.8, 0.08, 0.06, 1.5, 0);
+    kotakK(K, 'kayu', kayuM, px, 0.55, -D - 0.8, 0.06, 0.05, 1.5, 0);
+    for(var i=0;i<4;i++) taruhK(K, 'kayu', gKotak, kayuM, mx(px, 0.6, -D - 0.2 - i*0.4, 0.05, 0.5, 0.05));
+  });
+  taruhK(K, 'kayu', gKotak, kayuM, mx(0, h - 0.34, -D - 1.55, 2.6, 0.14, 0.14));
+  /* pot bunga di kiri kanan tangga */
+  [-1.55, 1.55].forEach(function(px, i){ taruhK(K, 'tanah', new THREE.CylinderGeometry(0.22, 0.16, 0.34, 8), 0x9a5a3a, mx(px, 0.17, -D - 0.35, 1, 1, 1));
+    taruhK(K, 'daun', new THREE.IcosahedronGeometry(0.32, 0), i ? 0x3d7a34 : 0x46863a, mx(px, 0.52, -D - 0.35, 1, 0.85, 1, 0.3, i, 0));
+    taruhK(K, 'daun', new THREE.IcosahedronGeometry(0.09, 0), i ? 0xd8434f : 0xf2c14e, mx(px + 0.12, 0.72, -D - 0.45, 1, 1, 1)); });
   taruhK(K, 'kain', gKotak, 0x9e3b2c, mx(0, y0 + 0.02, -1.4, 2.4, 0.02, 1.8));
   K.B.kayu = (K.B.kayu || []);
   (function(){ var L = Kit(); mejaK(L, 0.4, -1.4, 0, 1.3, 0.8); kursiK(L, -0.5, -1.4, Math.PI/2); kursiK(L, 1.3, -1.4, -Math.PI/2); lemariK(L, -W + 0.4, -2.6, Math.PI/2); ranjangK(L, 1.6, 2.6, 0); lemariK(L, -W + 0.4, 2.6, Math.PI/2);
     Object.keys(L.B).forEach(function(k){ L.B[k].forEach(function(b){ b.m = new THREE.Matrix4().makeTranslation(0, y0, 0).multiply(b.m); (K.B[k] || (K.B[k] = [])).push(b); }); });
     L.tabrak.forEach(function(o){ K.tabrak.push([o[0], o[1], o[2], o[3], o[4], o[5] + y0, o[6] + y0]); }); })();
   taruhK(K, 'dinding', gKotak, 0xe2dccb, mx(0, h - 0.05, 0, 2*W - 0.2, 0.08, 2*D - 0.2));
-  taruhK(K, 'atap_seng', gAtap, 0x9aa0a4, mx(0, h + 0.85, 0, 2*W + 0.9, 1.9, 2*D + 1.0));
+  /* atap limasan seng dengan teritis lebar, bubungan, dan atap teras yang menempel */
+  var ta = W + 0.6, tb = D + 0.65, tt = 1.75;
+  taruhK(K, 'atap_seng', geoAtapLimas(ta, tb, tt), 0xd8dadc, mx(0, h, 0, 1, 1, 1));
+  taruhK(K, 'atap_seng', gKotak, 0x6a6e70, mx(0, h + tt + 0.03, 0, 0.18, 0.1, 2*(tb - ta) + 0.3));
+  taruhK(K, 'atap_seng', gKotak, 0xd8dadc, mx(0, h - 0.18, -D - 1.2, 2.9, 0.06, 1.5, -0.2, 0, 0));
+  taruhK(K, 'atap_kayu', gKotak, 0x5b3d26, mx(0, h + 0.02, -tb + 0.02, 2*ta, 0.16, 0.05)); taruhK(K, 'atap_kayu', gKotak, 0x5b3d26, mx(0, h + 0.02, tb - 0.02, 2*ta, 0.16, 0.05));
+  taruhK(K, 'atap_kayu', gKotak, 0x5b3d26, mx(ta - 0.02, h + 0.02, 0, 0.05, 0.16, 2*tb)); taruhK(K, 'atap_kayu', gKotak, 0x5b3d26, mx(-ta + 0.02, h + 0.02, 0, 0.05, 0.16, 2*tb));
+  /* cerobong dapur kecil di belakang */
+  taruhK(K, 'atap_batu', gKotak, 0x8a5a44, mx(-1.6, h + 1.3, 2.4, 0.42, 1.6, 0.42)); taruhK(K, 'atap_batu', gKotak, 0x4a3a32, mx(-1.6, h + 2.12, 2.4, 0.52, 0.08, 0.52));
   dalamK(K, 0, 0, 2*W - 0.4, 2*D - 0.4, 0);
   var badan = [], atap = [];
   Object.keys(K.B).forEach(function(k){ (k.indexOf('atap_') === 0 ? atap : badan).push.apply(k.indexOf('atap_') === 0 ? atap : badan, K.B[k]); });
   RUMAH = {badan:gabung(badan), atap:gabung(atap), tabrak:K.tabrak, lantai:K.lantai, dalam:K.dalam, W:W, D:D};
   return RUMAH;
 }
+/* warna dinding cat pastel dan warna atap seng/genteng untuk tiap rumah, ditentukan dari posisinya */
+var CAT_RUMAH = [[1,1,1],[1,0.97,0.86],[0.86,0.94,1],[0.88,1,0.9],[1,0.9,0.88],[1,0.95,0.78],[0.95,0.95,0.95]];
+var ATAP_RUMAH = [[0.78,0.8,0.82],[0.72,0.33,0.24],[0.6,0.24,0.2],[0.34,0.48,0.38],[0.33,0.45,0.6],[0.66,0.62,0.56]];
 /* daftar kotak tabrakan di sekitar titik: bangunan besar dan rumah kampung */
 function rumahSekitar(x, z, f){
   if(!DJ) return;
@@ -4916,23 +4987,40 @@ function gerakJelajah(dt){
     var DK = Math.hypot(jauhK0, naikK0)*(dalam ? Math.min(1, J.zoom) : J.zoom), pK = Math.max(-0.12, Math.min(1.35, Math.atan2(naikK0, jauhK0) + J.orbP));
     var jauhK = DK*Math.cos(pK), naikK = DK*Math.sin(pK);
     pejalan.g.position.set(K.x - O.x, K.y, K.z - O.z); pejalan.g.rotation.y = -K.h;
-    animasiPejalan(pejalan, K.v, K.lari, dt, K.belok || 0, (K.vy || 0) < -2.5, K.benturan || 0); K.benturan = 0;
-    var kx = K.x - fc[0]*jauhK, kz = K.z - fc[1]*jauhK, ky = Math.max(K.y + naikK, dalam ? -1e9 : tanahJalan(kx, kz) + 1.6, 1.2);
-    if(!J.cam) J.cam = _v(kx, ky, kz);
-    var gkk = 1 - Math.exp(-dt*(dalam || S.t - J.putarT < 0.4 ? 12 : 6)); J.cam.x += (kx - J.cam.x)*gkk; J.cam.y += (ky - J.cam.y)*gkk; J.cam.z += (kz - J.cam.z)*gkk;
-    J.cam.y = Math.max(J.cam.y, tanahJalan(J.cam.x, J.cam.z) + 1.2);
-    if(dalam) J.cam.y = Math.min(J.cam.y, K.y + 2.2);
-    /* kamera tidak boleh menembus dinding: telusuri dari kepala ke kamera */
-    var hx = K.x, hy = K.y + 1.6, hz = K.z, vx = J.cam.x - hx, vy = J.cam.y - hy, vz = J.cam.z - hz, Lk = Math.sqrt(vx*vx + vy*vy + vz*vz), nk = Math.max(1, Math.ceil(Lk/0.35));
-    for(var ci=1; ci<=nk; ci++){ var uk2 = ci/nk; if(terhalang(hx + vx*uk2, hz + vz*uk2, hy + vy*uk2)){ uk2 = Math.max(0.05, (ci - 1.6)/nk); J.cam.set(hx + vx*uk2, hy + vy*uk2, hz + vz*uk2); break; } }
+    animasiPejalan(pejalan, K.v, K.lari, dt, K.belok || 0, (K.vy || 0) > 0.5 || (K.vy || 0) < -2.5, K.benturan || 0); K.benturan = 0;
+    /* kamera mengorbit kepala pemain: sudut, kemiringan, dan jarak dihaluskan sendiri-sendiri,
+       sehingga saat diputar kamera bergerak melingkar mulus, bukan memotong jalan pintas */
+    if(J.kam && Math.abs(J.kam.tx - K.x) + Math.abs(J.kam.tz - K.z) > 40) J.kam = null;
+    var KM = J.kam || (J.kam = {yaw:J.camYaw, pit:pK, d:DK, tx:K.x, ty:K.y + 1.55, tz:K.z});
+    var seret = S.t - J.putarT < 0.35;
+    KM.yaw += Math.atan2(Math.sin(J.camYaw - KM.yaw), Math.cos(J.camYaw - KM.yaw))*(1 - Math.exp(-dt*(seret ? 18 : 9)));
+    KM.pit += (pK - KM.pit)*(1 - Math.exp(-dt*(seret ? 16 : 8)));
+    KM.tx += (K.x - KM.tx)*(1 - Math.exp(-dt*24)); KM.tz += (K.z - KM.tz)*(1 - Math.exp(-dt*24));
+    /* tinggi dihaluskan lebih lambat supaya naik turun tangga dan langkah tidak menggoyang layar, kecuali saat lompat atau jatuh */
+    KM.ty += (K.y + (dalam ? 1.45 : 1.55) - KM.ty)*(1 - Math.exp(-dt*(Math.abs(K.vy || 0) > 0.5 ? 14 : 8)));
+    var fy = majuJ(KM.yaw), cpK = Math.cos(KM.pit), spK = Math.sin(KM.pit), ax = -fy[0]*cpK, ay = spK, az = -fy[1]*cpK;
+    /* jarak bebas: telusuri dari kepala ke belakang, berhenti sebelum dinding, atap, atau tanah */
+    var dBebas = DK, nTel = Math.max(4, Math.ceil(DK/0.3));
+    for(var ci=1; ci<=nTel; ci++){
+      var u = ci/nTel*DK, qx = KM.tx + ax*u, qy = KM.ty + ay*u, qz = KM.tz + az*u;
+      if(terhalang(qx, qz, qy) || (dalam && qy > K.y + 2.35) || (!dalam && qy < tanahJalan(qx, qz) + 0.5)){ dBebas = Math.max(0.55, u - 0.4); break; }
+    }
+    /* mendekat seketika bila terhalang, menjauh perlahan supaya tidak melompat-lompat */
+    if(dBebas < KM.d) KM.d = dBebas; else KM.d += (dBebas - KM.d)*(1 - Math.exp(-dt*2.5));
+    if(!J.cam) J.cam = _v(0, 0, 0);
+    J.cam.set(KM.tx + ax*KM.d, KM.ty + ay*KM.d, KM.tz + az*KM.d);
+    J.lihatK = [KM.tx + fy[0]*1.8, KM.ty + (potret ? 1.0 : 0.05) - (dalam ? 0.15 : 0), KM.tz + fy[1]*1.8];
   } else {
     var mundur0 = potret ? 26 : 21, naik0 = potret ? 13 : 9, DP = Math.hypot(mundur0, naik0)*J.zoom, pP = Math.max(0.05, Math.min(1.35, Math.atan2(naik0, mundur0) + J.orbP));
     if(S.t - J.putarT > 3 && S.v > 1.5){ J.orbY *= Math.exp(-dt*0.8); }
-    var fP = majuJ(J.h + J.orbY), mundur = DP*Math.cos(pP), naik = DP*Math.sin(pP);
-    var tx = J.x - fP[0]*mundur, tz = J.z - fP[1]*mundur;
-    if(!J.cam) J.cam = _v(tx, naik, tz);
-    var gk = 1 - Math.exp(-dt*(S.t - J.putarT < 0.4 ? 12 : 4)); J.cam.x += (tx - J.cam.x)*gk; J.cam.y += (naik - J.cam.y)*gk; J.cam.z += (tz - J.cam.z)*gk;
+    var KP = J.kamP || (J.kamP = {yaw:J.h + J.orbY, pit:pP, d:DP}), seretP = S.t - J.putarT < 0.35;
+    KP.yaw += Math.atan2(Math.sin(J.h + J.orbY - KP.yaw), Math.cos(J.h + J.orbY - KP.yaw))*(1 - Math.exp(-dt*(seretP ? 16 : 3)));
+    KP.pit += (pP - KP.pit)*(1 - Math.exp(-dt*8)); KP.d += (DP - KP.d)*(1 - Math.exp(-dt*6));
+    var fP = majuJ(KP.yaw), mundur = KP.d*Math.cos(KP.pit), naik = KP.d*Math.sin(KP.pit);
+    if(!J.cam) J.cam = _v(0, 0, 0);
+    J.cam.set(J.x - fP[0]*mundur, naik, J.z - fP[1]*mundur);
     J.cam.y = Math.max(J.cam.y, tanahJalan(J.cam.x, J.cam.z) + 2);
+    J.lihatK = [J.x + fP[0]*14, potret ? -2 : 0.5, J.z + fP[1]*14];
   }
   gambarPenandaMisi();
   gambarLabel();
@@ -4944,7 +5032,8 @@ function gambarJelajah(dtHias){
   var O = DJ.O, f = majuJ(yawKam());
   camera.position.set(J.cam.x - O.x, J.cam.y, J.cam.z - O.z);
   if(J.lihat){ camera.position.set(J.lihat[0] - O.x, J.lihat[1], J.lihat[2] - O.z); camera.lookAt(J.lihat[3] - O.x, J.lihat[4], J.lihat[5] - O.z); }
-  else if(J.kaki) camera.lookAt(J.kaki.x - O.x + f[0]*3, J.kaki.y + (J.ruang ? 1.3 : potret ? 2.7 : 1.6), J.kaki.z - O.z + f[1]*3);
+  else if(J.lihatK) camera.lookAt(J.lihatK[0] - O.x, J.lihatK[1], J.lihatK[2] - O.z);
+  else if(J.kaki) camera.lookAt(J.kaki.x - O.x + f[0]*3, J.kaki.y + 1.6, J.kaki.z - O.z + f[1]*3);
   else camera.lookAt(J.x - O.x + f[0]*14, potret ? -2 : 0.5, J.z - O.z + f[1]*14);
   langit.position.copy(camera.position);
   DJ.lautJauh.position.set(camera.position.x, -0.6, camera.position.z);
@@ -5155,7 +5244,7 @@ function pilihTempat(T){
 function berlayarKe(T){
   if(J.misi && J.misi.def.waktu){ batalMisiJ(); setTimeout(function(){ kabar('Misi berwaktu gagal karena berpindah lewat peta', 3); }, 50); }
   if(J.kaki) naikPerahu(true);
-  J.x = T.laut.x; J.z = T.laut.z; J.h = Math.atan2(T.x - J.x, -(T.z - J.z)); J.cam = null; S.v = 0; J.lokasi = '';
+  J.x = T.laut.x; J.z = T.laut.z; J.h = Math.atan2(T.x - J.x, -(T.z - J.z)); J.cam = null; J.kamP = null; J.lihatK = null; S.v = 0; J.lokasi = '';
   lanjut(); kabar('Berlayar ke ' + T.nama, 2.2);
 }
 function tampilKisah(T){
@@ -5270,7 +5359,12 @@ function cariDarat(){
     var a = k/32*Math.PI*2, cx = Math.cos(a), cz = Math.sin(a);
     for(var r=4; r<=100 && r<jd; r+=2){
       var x = J.x + cx*r, z = J.z + cz*r;
-      if(tanahJalan(x, z) > 0.4){ var lx = x + cx*2, lz = z + cz*2; if(terhalang(lx, lz)) break; jd = r; terbaik = {x:lx, z:lz, h:Math.atan2(cx, -cz)}; break; }
+      if(tanahJalan(x, z) > 0.4 && tanah(x, z) > 0.4){
+        /* cari titik pijak yang benar-benar kering: maju sampai 8 m, jangan sampai mendarat di gosong yang turun lagi ke laut */
+        var lx = null, lz = null;
+        for(var m=2; m<=8; m+=1){ var qx = x + cx*m, qz = z + cz*m; if(terhalang(qx, qz)) break; if(tanahJalan(qx, qz) > 0.35 && tanah(qx, qz) > 0.35){ lx = qx; lz = qz; if(m >= 2) break; } }
+        if(lx === null){ if(terhalang(x, z)) break; lx = x; lz = z; }
+        jd = r; terbaik = {x:lx, z:lz, h:Math.atan2(cx, -cz)}; break; }
     }
   }
   return terbaik;
@@ -5280,14 +5374,14 @@ function turunKeDarat(){
   var d = cariDarat(); if(!d){ kabar('Dekatkan perahu ke pantai dulu', 2); return; }
   if(!pejalan || pejalan.warna !== profil.warna){ if(pejalan) bongkar(pejalan.g); pejalan = buatPejalan(WARNA[profil.warna] || WARNA[0]); }
   J.kaki = {x:d.x, z:d.z, y:tinggiPijak(d.x, d.z), h:d.h, v:0};
-  J.camYaw = d.h; J.cam = null; J.lari = false; S.v = 0; S.sprint = 0; stikV = [0,0];
+  J.camYaw = d.h; J.cam = null; J.kam = null; J.lihatK = null; J.lari = false; S.v = 0; S.sprint = 0; stikV = [0,0];
   pejalan.g.visible = true; aturTampilanKaki();
   kabar('Kamu turun ke darat. Gerakkan stik untuk berjalan', 2.6);
   if(ac) nada(300,200,0.15,0.2,0,'triangle');
 }
 function naikPerahu(diam){
   if(!J || !J.kaki) return;
-  J.kaki = null; J.cam = null; J.lari = false; stikV = [0,0]; aturRuang();
+  J.kaki = null; J.cam = null; J.kamP = null; J.lihatK = null; J.lari = false; stikV = [0,0]; aturRuang();
   if(pejalan) pejalan.g.visible = false;
   aturTampilanKaki();
   if(!diam){ kabar('Kembali ke perahu. Ikuti irama tifa!', 2); if(ac) nada(200,320,0.15,0.2,0,'triangle'); }
@@ -5296,8 +5390,15 @@ function aksiJelajah(){ if(!J || mode !== 'main') return; if(J.kaki){ if(J.dekat
 function aturTampilanKaki(){
   var main = layarKini === 'main' && dunia && dunia.jelajah && J, jalan = !!(main && J.kaki);
   if(main) $('kendali').hidden = jalan;
-  $('stik').hidden = $('lariJ').hidden = !jalan;
+  $('stik').hidden = $('lariJ').hidden = $('lompatJ').hidden = !jalan;
   if(!main) $('aksiJ').hidden = true;
+}
+/* lompat: hanya saat berdiri di tanah atau lantai; tinggi lompatan sekitar satu meter, lebih jauh saat berlari */
+function lompat(){
+  if(!J || !J.kaki || mode !== 'main') return;
+  var K = J.kaki; if(K.diUdara || (K.vy || 0) !== 0) return;
+  K.vy = K.lari ? 6.6 : 6.1; K.diUdara = true; K.lompatT = S.t;
+  if(ac && !bisu) nada(220, 330, 0.09, 0.08, 0, 'triangle');
 }
 function langkahKaki(dt){
   var K = J.kaki, ix = stikV[0], iy = stikV[1];
@@ -5324,10 +5425,14 @@ function langkahKaki(dt){
   K.v = laju; K.lari = lari && laju > 0;
   /* jatuh bebas bila tanah di bawah lebih rendah dari langkah biasa */
   var lantai = tinggiPijak(K.x, K.z, K.y);
-  if(K.y - lantai > 0.45 || (K.vy || 0) < 0){
+  /* jatuh bebas hanya saat melompat atau melangkah dari tepian tinggi (lebih dari 1,1 m).
+     Beda kecil (tangga, lereng, ubin medan yang baru dimuat lebih rinci) diturunkan halus, tetap dianggap berpijak. */
+  var beda = K.y - lantai;
+  if((K.vy || 0) !== 0 || beda > 1.1){
     K.vy = (K.vy || 0) - 19*dt; K.y += K.vy*dt;
-    if(K.y <= lantai){ if(K.vy < -3) K.benturan = -K.vy*0.25; K.y = lantai; K.vy = 0; }
-  } else { K.y = lantai; K.vy = 0; }
+    if(K.y <= lantai && K.vy <= 0){ if(K.vy < -3) K.benturan = -K.vy*0.25; K.y = lantai; K.vy = 0; }
+  } else { K.y = beda > 0.02 ? K.y - Math.min(beda, dt*(3 + beda*8)) : lantai; K.vy = 0; }
+  K.diUdara = (K.vy || 0) !== 0;
 }
 (function(){
   var stik = $('stik'), bola = $('stikBola'), id = null;
@@ -5341,6 +5446,7 @@ function langkahKaki(dt){
   stik.addEventListener('pointermove', function(e){ if(e.pointerId === id) atur(e); });
   stik.addEventListener('pointerup', lepasStik); stik.addEventListener('pointercancel', lepasStik);
   tombolTahan($('lariJ'), function(){ if(J) J.lari = true; }, function(){ if(J) J.lari = false; });
+  $('lompatJ').addEventListener('pointerdown', function(e){ e.preventDefault(); lompat(); });
   $('aksiJ').addEventListener('click', aksiJelajah);
   var KODE = {KeyW:1, KeyA:1, KeyS:1, KeyD:1, ArrowUp:1, ArrowDown:1, ArrowLeft:1, ArrowRight:1, ShiftLeft:1, ShiftRight:1};
   window.addEventListener('keydown', function(e){
@@ -5352,8 +5458,9 @@ function langkahKaki(dt){
 })();
 
 function yawKam(){ return J.kaki ? J.camYaw : J.h + (J.orbY || 0); }
-function putarKamera(dx, dy){
+function putarKamera(dx, dy, lanjutan){
   if(!J) return;
+  if(!lanjutan){ J.inersia = [dx, dy]; }
   var k = 5.2/Math.max(320, Math.min(innerWidth, innerHeight*1.6));
   if(J.kaki) J.camYaw += dx*k; else J.orbY += dx*k;
   J.orbY = Math.atan2(Math.sin(J.orbY), Math.cos(J.orbY));
@@ -5378,10 +5485,14 @@ function aturUlangKamera(){ if(!J) return; J.orbY = 0; J.orbP = 0; J.zoom = 1; i
     var dx = e.clientX - p[0], dy = e.clientY - p[1];
     p[0] = e.clientX; p[1] = e.clientY;
     var ids = Object.keys(jari);
-    if(ids.length === 1) putarKamera(-dx, dy);
+    if(ids.length === 1){ putarKamera(-dx, dy); J.inersiaT = performance.now(); }
     else if(ids.length === 2){ var a = jari[ids[0]], b = jari[ids[1]], L = Math.hypot(a[0] - b[0], a[1] - b[1]); if(jarakAwal > 10 && L > 10){ dekatkanKamera(jarakAwal/L); jarakAwal = L; } }
   });
-  function lepas(e){ delete jari[e.pointerId]; jarakAwal = 0; }
+  function lepas(e){ delete jari[e.pointerId]; jarakAwal = 0; if(J && performance.now() - (J.inersiaT || 0) > 90) J.inersia = null; }
+  /* putaran berlanjut sebentar setelah jari dilepas, lalu melambat */
+  (function luncur(){ requestAnimationFrame(luncur); if(!J || !J.inersia || Object.keys(jari).length) return;
+    J.inersia[0] *= 0.88; J.inersia[1] *= 0.88; if(Math.abs(J.inersia[0]) + Math.abs(J.inersia[1]) < 0.3){ J.inersia = null; return; }
+    putarKamera(J.inersia[0], J.inersia[1], true); })();
   cv.addEventListener('pointerup', lepas); cv.addEventListener('pointercancel', lepas); cv.addEventListener('lostpointercapture', lepas);
   cv.addEventListener('wheel', function(e){ if(!aktif()) return; e.preventDefault(); dekatkanKamera(Math.exp(e.deltaY*0.0012)); }, {passive:false});
   cv.addEventListener('contextmenu', function(e){ if(aktif()) e.preventDefault(); });
@@ -5768,7 +5879,7 @@ window.koraTempat = function(){ return TEMPAT.map(function(T){ return [T.id, Mat
 
 /* ---------- Bahasa Inggris: kamus antarmuka, dipasang ke teks layar saat dipilih ---------- */
 var BAHASA = baca('korakora-bahasa', 'id') === 'en' ? 'en' : 'id';
-var EN = {"Lencana baru": "New badge", "Laut Maluku": "Maluku Sea", "Seimbang": "Neck and neck", "Turun ke darat": "Go ashore", "Lari": "Run", "Tempat bersejarah": "Historic site", "DAYUNG": "PADDLE", "Dayung Nusantara": "Paddle of the Archipelago", "Balapan": "Race", "Misi": "Missions", "Juara": "Championship", "Berdua": "Two players", "Jelajah": "Explore", "Pilih peta": "Choose a map", "Peta acak": "Random map", "Kejutan tiap balapan": "A surprise every race", "Benteng dan gunung api": "Forts and a volcano", "Lava dan kayu hanyut": "Lava and drifting logs", "Terjunan acak": "Random waterfalls", "Angin dan bangkai perang": "Wind and war wrecks", "Tebing curam": "Steep cliffs", "Pasir hitam, air jernih": "Black sand, clear water", "Benteng Tahula dan angin": "Tahula Fort and wind", "Sasadu dan kayu hanyut": "Sasadu and drifting logs", "Berlayar bebas mengelilingi Ternate, Tidore, Halmahera sampai Morotai. Dayung mengikuti tifa, singgahi tempat bersejarah, kumpulkan rempah di laut, dan temui pelaut lain.": "Sail freely around Ternate, Tidore, Halmahera and Morotai. Paddle to the tifa drum, visit historic sites, collect spices at sea and meet other sailors.", "Pemain online muncul kalau temanmu membuka game ini di Claude pada saat yang sama. Di luar itu, perahu bot tetap berlalu-lalang.": "Online players appear when friends open the game at the same time. Bot boats sail around too.", "Pasang di layar HP":"Install on phone","Grafik":"Graphics","Sangat rendah":"Very low","Rendah":"Low","Medium":"Medium","Tinggi":"High","Paling ringan untuk HP lama: tanpa rumput, bayangan, dan efek cahaya.":"Lightest, for older phones: no grass, shadows or light effects.","Ringan: rumput sedikit, tanpa bayangan.":"Light: little grass, no shadows.","Seimbang: bayangan dan rumput sedang.":"Balanced: medium shadows and grass.","Paling indah: bayangan tajam, rumput lebat, berkas sinar matahari.":"Best looking: sharp shadows, thick grass, sun rays.","Mesin dunia: Rust (WebAssembly)":"World engine: Rust (WebAssembly)","Mesin dunia: JavaScript":"World engine: JavaScript","Pegang HP mendatar. Pemain 1 di kiri, pemain 2 di kanan.": "Hold the phone sideways. Player 1 on the left, player 2 on the right.", "Lawan": "Opponent", "Acak": "Random", "Santai": "Easy", "Seru": "Medium", "Jagoan": "Expert", "Menangkan empat babak. Makin jarang kalah, makin tinggi pialanya.": "Win four rounds. The fewer losses, the better the trophy.", "Mulai lagi dari babak 1": "Restart from round 1", "Mulai balapan": "Start race", "Mulai jelajah": "Start exploring", "Mulai misi": "Start mission", "Mulai babak": "Start round", "Perahu": "Boat", "Lencana": "Badges", "Peringkat": "Leaderboard", "Buku Rempah": "Spice Book", "Setelan": "Settings", "Cara main": "How to play", "Tanya lagi": "Ask again", "Pamit": "Goodbye", "Papan Misi": "Mission board", "Batalkan misi yang berjalan": "Cancel current mission", "Kembali berlayar": "Back to sailing", "Peta Maluku Utara": "North Maluku map", "Jeda": "Paused", "Lanjutkan": "Resume", "Ke menu": "Main menu", "Dayung": "Paddle", "Belok": "Steer", "Rempah": "Spices", "Irama": "Rhythm", "Tikungan": "Bends", "Arus deras": "Rapids", "Lompatan": "Jumps", "Pusaran": "Whirlpools", "Bayangan": "Ghost boat", "Mengerti": "Got it", "Perahu dan tim": "Boat and team", "Warna perahu": "Boat colour", "Hiasan haluan": "Bow decoration", "Bendera": "Flag", "Kumpulkan rempah saat balapan untuk membuka hiasan baru.": "Collect spices while racing to unlock new decorations.", "Selesai": "Done", "Papan Peringkat": "Leaderboard", "Waktu tercepat sampai finis di tiap peta balapan, dari semua pemain.": "Fastest finishing times on each race map, from all players.", "Kembali": "Back", "Kembali ke daftar": "Back to list", "Jeda suara": "Audio delay", "Mulai tes ketuk": "Start tap test", "Ketuk saat tifa berbunyi": "Tap when the drum sounds", "suara dimajukan": "audio advanced", "Cek bunyi dan lampu": "Check sound and light", "Kembali ke menu": "Back to menu", "detik": "seconds", "irama kena": "beats hit", "kombo terbaik": "best combo", "rempah": "spices", "Papan peringkat peta ini": "Leaderboard for this map", "Level baru": "New level", "Ulangi level": "Retry level", "Ulangi misi": "Retry mission", "Coba lagi": "Try again", "Misi berikutnya": "Next mission", "Babak berikutnya": "Next round", "Coba babak ini lagi": "Retry this round", "Kejuaraan baru": "New championship", "Semua misi selesai": "All missions done", "Kamu menang!": "You win!", "Lawan lebih cepat": "The opponent was faster", "Misi berhasil!": "Mission complete!", "Misi belum berhasil": "Mission not complete yet", "Rekor baru di peta dan tingkat ini!": "New record on this map and difficulty!", "Naik perahu": "Board the boat", "Bicara dengan ": "Talk to ", "Dayung!": "Paddle!", "Belum ada rekor di peta ini. Jadilah yang pertama!": "No records on this map yet. Be the first!", "Memuat papan peringkat...": "Loading leaderboard...", "Memuat...": "Loading...", "Mengirim waktumu...": "Sending your time...", "Papan peringkat belum bisa dimuat. Periksa internet lalu buka lagi.": "The leaderboard could not load. Check your internet and try again.", "Papan peringkat belum bisa dimuat. Rekormu tetap tersimpan di perangkat ini.": "The leaderboard could not load. Your record is still saved on this device.", "Papan peringkat online tidak tersedia di sini. Rekormu tetap tersimpan di perangkat ini.": "The online leaderboard is not available here. Your record is saved on this device.", "Kamu ada di 10 besar!": "You are in the top 10!", "Menangkan balapan di peta ini untuk masuk papan.": "Win a race on this map to get on the board.", "Halaman terkunci": "Locked page", "Singgahi di mode Jelajah": "Visit it in Explore mode", "Halaman baru": "New page", "Baca lagi": "Read again", "Halaman baru di Buku Rempah!": "New page in the Spice Book!", "Badai mendekat! Hati-hati di laut": "A storm is coming! Be careful at sea", "Hujan turun": "It's raining", "Dekatkan perahu ke pantai dulu": "Bring the boat closer to shore first", "Kamera kembali ke belakang": "Camera reset", "Kamu turun ke darat. Gerakkan stik untuk berjalan": "You went ashore. Use the stick to walk", "Kembali ke perahu. Ikuti irama tifa!": "Back on the boat. Follow the drum!", "Misi dibatalkan": "Mission cancelled", "Terjunan di depan!": "Waterfall ahead!", "Beli": "Buy", "Jual": "Sell", "Tetua kampung": "Village elder", "Pedagang rempah": "Spice trader", "Nelayan": "Fisher", "Anak kampung": "Village kid", "jalan": "walk", "lari": "run", "aksi": "action", "putar kamera": "rotate camera", "jarak kamera": "camera distance", "dayung": "paddle", "belok": "steer", "sprint": "sprint", "turun ke darat": "go ashore", "pemain 1": "player 1", "pemain 2": "player 2", "Seret mouse": "Drag mouse", "Roda": "Wheel", "Panah": "Arrows", "Spasi": "Space", "Tekan tepat saat bulatan masuk lingkaran, ikuti bunyi tifa. Di laptop: Spasi.": "Press when the dot enters the ring, following the tifa drum. On a laptop: Space.", "Hindari rintangan dengan tombol panah atau A dan D.": "Avoid obstacles with the arrow keys or A and D.", "Lewati cengkeh dan pala untuk menambah tenaga. Rempah juga ditabung untuk membeli hiasan perahu.": "Pass through cloves and nutmeg for energy. Spices are also saved to buy boat decorations.", "Saat tenaga penuh, tekan Sprint atau W.": "When energy is full, press Sprint or W.", "Tifa lebih cepat di tingkat Jagoan, dan makin cepat di 150 meter terakhir.": "The drum is faster on Expert, and speeds up in the last 150 metres.", "Perahu terdorong ke luar. Lawan dengan tombol panah.": "The boat drifts outward. Counter it with the arrow keys.", "Panah bercahaya di air membuat perahu melesat.": "Glowing arrows on the water give a speed boost.", "Naiki tanjakan merah kuning untuk melompati rintangan dan mengambil rempah di udara.": "Use the red-yellow ramps to jump obstacles and grab spices in the air.", "Hindari. Perahu tersedot dan melambat.": "Avoid them. They pull the boat in and slow it down.", "Ulangi level yang pernah kamu menangkan untuk melawan perahu bayangan rekormu.": "Replay a level you have won to race the ghost of your best time.", "Keyboard pemain 1: A, D, S untuk dayung, W untuk sprint. Pemain 2: panah kiri, kanan, bawah untuk dayung, atas untuk sprint.": "Player 1 keys: A, D, S to paddle, W to sprint. Player 2: left, right, down arrows to paddle, up to sprint.", "Kora-kora adalah perahu tradisional Maluku yang digerakkan banyak pendayung. Dahulu perahu ini dipakai untuk berlayar, berdagang, dan berperang.": "The kora-kora is a traditional Maluku boat powered by many rowers. It was used for travel, trade and war.", "Seret peta dengan mouse atau gulir roda/touchpad untuk menggeser. Ctrl + gulir atau tombol + dan − untuk memperbesar. Klik titik tempat lalu klik tombolnya untuk berlayar ke sana.": "Drag the map with the mouse or scroll to pan. Ctrl + scroll or the + and − buttons zoom. Click a place, then its button to sail there.", "Geser peta dengan jari, cubit atau tekan + untuk memperbesar. Ketuk titik tempat lalu tekan tombolnya untuk berlayar ke sana. Titik kuning: sudah disinggahi. Titik hijau: pemain online.": "Drag the map with a finger, pinch or press + to zoom. Tap a place, then its button to sail there. Yellow dots: visited. Green dots: online players.", "Kalau bunyi tifa terlambat dari bulatan, ketuk tombol mengikuti bunyi supaya game mengukur jedanya.": "If the drum sound lags behind the dots, tap along with the sound so the game can measure the delay.", "Putar HP ke posisi mendatar, lalu tekan Lanjutkan.": "Turn your phone sideways, then press Resume.", "Terbeli! Hiasan langsung dipakai.": "Bought! The decoration is now in use.", "Melambai": "Wave", "Papan misi": "Mission board", "Buka peta": "Open map", "Belok kiri": "Turn left", "Belok kanan": "Turn right", "Peta sebelumnya": "Previous map", "Peta berikutnya": "Next map", "Perbesar peta": "Zoom in", "Perkecil peta": "Zoom out", "Ke posisi perahu": "Centre on boat", "Nama tim": "Team name", "Tim kedua": "Second team", "Lawan pemula": "Beginner opponent", "Lawan tangguh": "Tough opponent", "Lawan cepat": "Fast opponent", "Lawan juara bertahan": "Defending champion", "Selesaikan misi sebelumnya untuk membuka.": "Finish the previous mission to unlock.", "Offline": "Offline"};
+var EN = {"Lencana baru": "New badge", "Laut Maluku": "Maluku Sea", "Seimbang": "Neck and neck", "Turun ke darat": "Go ashore", "Lari": "Run", "Tempat bersejarah": "Historic site", "DAYUNG": "PADDLE", "Dayung Nusantara": "Paddle of the Archipelago", "Balapan": "Race", "Misi": "Missions", "Juara": "Championship", "Berdua": "Two players", "Jelajah": "Explore", "Pilih peta": "Choose a map", "Peta acak": "Random map", "Kejutan tiap balapan": "A surprise every race", "Benteng dan gunung api": "Forts and a volcano", "Lava dan kayu hanyut": "Lava and drifting logs", "Terjunan acak": "Random waterfalls", "Angin dan bangkai perang": "Wind and war wrecks", "Tebing curam": "Steep cliffs", "Pasir hitam, air jernih": "Black sand, clear water", "Benteng Tahula dan angin": "Tahula Fort and wind", "Sasadu dan kayu hanyut": "Sasadu and drifting logs", "Berlayar bebas mengelilingi Ternate, Tidore, Halmahera sampai Morotai. Dayung mengikuti tifa, singgahi tempat bersejarah, kumpulkan rempah di laut, dan temui pelaut lain.": "Sail freely around Ternate, Tidore, Halmahera and Morotai. Paddle to the tifa drum, visit historic sites, collect spices at sea and meet other sailors.", "Pemain online muncul kalau temanmu membuka game ini di Claude pada saat yang sama. Di luar itu, perahu bot tetap berlalu-lalang.": "Online players appear when friends open the game at the same time. Bot boats sail around too.", "Pasang di layar HP":"Install on phone","Grafik":"Graphics","Sangat rendah":"Very low","Rendah":"Low","Medium":"Medium","Tinggi":"High","Paling ringan untuk HP lama: tanpa rumput, bayangan, dan efek cahaya.":"Lightest, for older phones: no grass, shadows or light effects.","Ringan: rumput sedikit, tanpa bayangan.":"Light: little grass, no shadows.","Seimbang: bayangan dan rumput sedang.":"Balanced: medium shadows and grass.","Paling indah: bayangan tajam, rumput lebat, berkas sinar matahari.":"Best looking: sharp shadows, thick grass, sun rays.","Mesin dunia: Rust (WebAssembly)":"World engine: Rust (WebAssembly)","Mesin dunia: JavaScript":"World engine: JavaScript","Pegang HP mendatar. Pemain 1 di kiri, pemain 2 di kanan.": "Hold the phone sideways. Player 1 on the left, player 2 on the right.", "Lawan": "Opponent", "Acak": "Random", "Santai": "Easy", "Seru": "Medium", "Jagoan": "Expert", "Menangkan empat babak. Makin jarang kalah, makin tinggi pialanya.": "Win four rounds. The fewer losses, the better the trophy.", "Mulai lagi dari babak 1": "Restart from round 1", "Mulai balapan": "Start race", "Mulai jelajah": "Start exploring", "Mulai misi": "Start mission", "Mulai babak": "Start round", "Perahu": "Boat", "Lencana": "Badges", "Peringkat": "Leaderboard", "Buku Rempah": "Spice Book", "Setelan": "Settings", "Cara main": "How to play", "Tanya lagi": "Ask again", "Pamit": "Goodbye", "Papan Misi": "Mission board", "Batalkan misi yang berjalan": "Cancel current mission", "Kembali berlayar": "Back to sailing", "Peta Maluku Utara": "North Maluku map", "Jeda": "Paused", "Lanjutkan": "Resume", "Ke menu": "Main menu", "Dayung": "Paddle", "Belok": "Steer", "Rempah": "Spices", "Irama": "Rhythm", "Tikungan": "Bends", "Arus deras": "Rapids", "Lompatan": "Jumps", "Pusaran": "Whirlpools", "Bayangan": "Ghost boat", "Mengerti": "Got it", "Perahu dan tim": "Boat and team", "Warna perahu": "Boat colour", "Hiasan haluan": "Bow decoration", "Bendera": "Flag", "Kumpulkan rempah saat balapan untuk membuka hiasan baru.": "Collect spices while racing to unlock new decorations.", "Selesai": "Done", "Papan Peringkat": "Leaderboard", "Waktu tercepat sampai finis di tiap peta balapan, dari semua pemain.": "Fastest finishing times on each race map, from all players.", "Kembali": "Back", "Kembali ke daftar": "Back to list", "Jeda suara": "Audio delay", "Mulai tes ketuk": "Start tap test", "Ketuk saat tifa berbunyi": "Tap when the drum sounds", "suara dimajukan": "audio advanced", "Cek bunyi dan lampu": "Check sound and light", "Kembali ke menu": "Back to menu", "detik": "seconds", "irama kena": "beats hit", "kombo terbaik": "best combo", "rempah": "spices", "Papan peringkat peta ini": "Leaderboard for this map", "Level baru": "New level", "Ulangi level": "Retry level", "Ulangi misi": "Retry mission", "Coba lagi": "Try again", "Misi berikutnya": "Next mission", "Babak berikutnya": "Next round", "Coba babak ini lagi": "Retry this round", "Kejuaraan baru": "New championship", "Semua misi selesai": "All missions done", "Kamu menang!": "You win!", "Lawan lebih cepat": "The opponent was faster", "Misi berhasil!": "Mission complete!", "Misi belum berhasil": "Mission not complete yet", "Rekor baru di peta dan tingkat ini!": "New record on this map and difficulty!", "Naik perahu": "Board the boat", "Bicara dengan ": "Talk to ", "Dayung!": "Paddle!", "Belum ada rekor di peta ini. Jadilah yang pertama!": "No records on this map yet. Be the first!", "Memuat papan peringkat...": "Loading leaderboard...", "Memuat...": "Loading...", "Mengirim waktumu...": "Sending your time...", "Papan peringkat belum bisa dimuat. Periksa internet lalu buka lagi.": "The leaderboard could not load. Check your internet and try again.", "Papan peringkat belum bisa dimuat. Rekormu tetap tersimpan di perangkat ini.": "The leaderboard could not load. Your record is still saved on this device.", "Papan peringkat online tidak tersedia di sini. Rekormu tetap tersimpan di perangkat ini.": "The online leaderboard is not available here. Your record is saved on this device.", "Kamu ada di 10 besar!": "You are in the top 10!", "Menangkan balapan di peta ini untuk masuk papan.": "Win a race on this map to get on the board.", "Halaman terkunci": "Locked page", "Singgahi di mode Jelajah": "Visit it in Explore mode", "Halaman baru": "New page", "Baca lagi": "Read again", "Halaman baru di Buku Rempah!": "New page in the Spice Book!", "Badai mendekat! Hati-hati di laut": "A storm is coming! Be careful at sea", "Hujan turun": "It's raining", "Dekatkan perahu ke pantai dulu": "Bring the boat closer to shore first", "Kamera kembali ke belakang": "Camera reset", "Kamu turun ke darat. Gerakkan stik untuk berjalan": "You went ashore. Use the stick to walk", "Kembali ke perahu. Ikuti irama tifa!": "Back on the boat. Follow the drum!", "Misi dibatalkan": "Mission cancelled", "Terjunan di depan!": "Waterfall ahead!", "Beli": "Buy", "Jual": "Sell", "Tetua kampung": "Village elder", "Pedagang rempah": "Spice trader", "Nelayan": "Fisher", "Anak kampung": "Village kid", "jalan": "walk", "lompat": "jump", "Lompat": "Jump", "lari": "run", "aksi": "action", "putar kamera": "rotate camera", "jarak kamera": "camera distance", "dayung": "paddle", "belok": "steer", "sprint": "sprint", "turun ke darat": "go ashore", "pemain 1": "player 1", "pemain 2": "player 2", "Seret mouse": "Drag mouse", "Roda": "Wheel", "Panah": "Arrows", "Spasi": "Space", "Tekan tepat saat bulatan masuk lingkaran, ikuti bunyi tifa. Di laptop: Spasi.": "Press when the dot enters the ring, following the tifa drum. On a laptop: Space.", "Hindari rintangan dengan tombol panah atau A dan D.": "Avoid obstacles with the arrow keys or A and D.", "Lewati cengkeh dan pala untuk menambah tenaga. Rempah juga ditabung untuk membeli hiasan perahu.": "Pass through cloves and nutmeg for energy. Spices are also saved to buy boat decorations.", "Saat tenaga penuh, tekan Sprint atau W.": "When energy is full, press Sprint or W.", "Tifa lebih cepat di tingkat Jagoan, dan makin cepat di 150 meter terakhir.": "The drum is faster on Expert, and speeds up in the last 150 metres.", "Perahu terdorong ke luar. Lawan dengan tombol panah.": "The boat drifts outward. Counter it with the arrow keys.", "Panah bercahaya di air membuat perahu melesat.": "Glowing arrows on the water give a speed boost.", "Naiki tanjakan merah kuning untuk melompati rintangan dan mengambil rempah di udara.": "Use the red-yellow ramps to jump obstacles and grab spices in the air.", "Hindari. Perahu tersedot dan melambat.": "Avoid them. They pull the boat in and slow it down.", "Ulangi level yang pernah kamu menangkan untuk melawan perahu bayangan rekormu.": "Replay a level you have won to race the ghost of your best time.", "Keyboard pemain 1: A, D, S untuk dayung, W untuk sprint. Pemain 2: panah kiri, kanan, bawah untuk dayung, atas untuk sprint.": "Player 1 keys: A, D, S to paddle, W to sprint. Player 2: left, right, down arrows to paddle, up to sprint.", "Kora-kora adalah perahu tradisional Maluku yang digerakkan banyak pendayung. Dahulu perahu ini dipakai untuk berlayar, berdagang, dan berperang.": "The kora-kora is a traditional Maluku boat powered by many rowers. It was used for travel, trade and war.", "Seret peta dengan mouse atau gulir roda/touchpad untuk menggeser. Ctrl + gulir atau tombol + dan − untuk memperbesar. Klik titik tempat lalu klik tombolnya untuk berlayar ke sana.": "Drag the map with the mouse or scroll to pan. Ctrl + scroll or the + and − buttons zoom. Click a place, then its button to sail there.", "Geser peta dengan jari, cubit atau tekan + untuk memperbesar. Ketuk titik tempat lalu tekan tombolnya untuk berlayar ke sana. Titik kuning: sudah disinggahi. Titik hijau: pemain online.": "Drag the map with a finger, pinch or press + to zoom. Tap a place, then its button to sail there. Yellow dots: visited. Green dots: online players.", "Kalau bunyi tifa terlambat dari bulatan, ketuk tombol mengikuti bunyi supaya game mengukur jedanya.": "If the drum sound lags behind the dots, tap along with the sound so the game can measure the delay.", "Putar HP ke posisi mendatar, lalu tekan Lanjutkan.": "Turn your phone sideways, then press Resume.", "Terbeli! Hiasan langsung dipakai.": "Bought! The decoration is now in use.", "Melambai": "Wave", "Papan misi": "Mission board", "Buka peta": "Open map", "Belok kiri": "Turn left", "Belok kanan": "Turn right", "Peta sebelumnya": "Previous map", "Peta berikutnya": "Next map", "Perbesar peta": "Zoom in", "Perkecil peta": "Zoom out", "Ke posisi perahu": "Centre on boat", "Nama tim": "Team name", "Tim kedua": "Second team", "Lawan pemula": "Beginner opponent", "Lawan tangguh": "Tough opponent", "Lawan cepat": "Fast opponent", "Lawan juara bertahan": "Defending champion", "Selesaikan misi sebelumnya untuk membuka.": "Finish the previous mission to unlock.", "Offline": "Offline"};
 var EN_POLA = [[/^Grafik: tinggi$/, "Graphics: high"],[/^Grafik: hemat$/, "Graphics: medium"],[/^Grafik: ringan$/, "Graphics: low"],[/^Penunjuk FPS: nyala$/, "FPS counter: on"],[/^Penunjuk FPS: mati$/, "FPS counter: off"],[/^Suara: nyala$/, "Sound: on"],[/^Suara: mati$/, "Sound: off"],[/^Musik: nyala$/, "Music: on"],[/^Musik: mati$/, "Music: off"],[/^Perahu bayangan: nyala$/, "Ghost boat: on"],[/^Perahu bayangan: mati$/, "Ghost boat: off"],[/^Teriakan: nyala$/, "Shouts: on"],[/^Teriakan: mati$/, "Shouts: off"],[/^Bahasa: Indonesia$/, "Language: Indonesian"],[/^Rempah (\d+)$/, "Spices $1"],[/^Bicara dengan (.+)$/, "Talk to $1"],[/^Berlayar ke (.+)$/, "Sail to $1"],[/^(.+) menang!$/, "$1 wins!"],[/^Peringkatmu: (\d+) \((.+) dtk\)$/, "Your rank: $1 ($2 s)"],[/^(.+) dtk$/, "$1 s"],[/^(\d+) dari (\d+) halaman terbuka\..*$/, "$1 of $2 pages unlocked. Visit historic sites in Explore mode to unlock more."],[/^Pasar (.+)\. Tabungan rempahmu: (\d+)\. Muatan perahu: (\d+)\/(\d+) karung\.$/, "$1 market. Your spice savings: $2. Boat cargo: $3/$4 sacks."],[/^Beli (\d+) · Jual (\d+) rempah$/, "Buy $1 · Sell $2 spices"],[/^Karung cengkeh \((\d+)\)$/, "Sack of cloves ($1)"],[/^Karung pala \((\d+)\)$/, "Sack of nutmeg ($1)"],[/^Karung kenari \((\d+)\)$/, "Sack of canarium nuts ($1)"],[/^Online (\d+) · (.+) (Cerah|Mendung|Hujan|Badai)$/, "Online $1 · $2 $3"],[/^Offline · bot · (.+) (Cerah|Mendung|Hujan|Badai)$/, "Offline · bots · $1 $2"],[/^Rekor waktumu di peta dan tingkat ini: (.+) detik\.$/, "Your best time on this map and difficulty: $1 seconds."],[/^Perahumu unggul (\d+) meter di garis finis\.$/, "Your boat won by $1 metres."],[/^Kamu tertinggal (\d+) meter\..*$/, "You were $1 metres behind. Keep the rhythm and combo to go faster."],[/^\+(\d+) rempah ditabung · tabungan (\d+)$/, "+$1 spices saved · total $2"],[/^Tabungan rempah: (\d+)$/, "Spice savings: $1"],[/^Grafik diturunkan ke (.+) supaya lancar$/, "Graphics lowered for smoother play"],[/^Misi selesai: (.+)$/, "Mission complete: $1"],[/^Di dalam (.+)$/, "Inside $1"],[/^Perairan (.+)$/, "$1 waters"],[/^Darat · (.+)$/, "Ashore · $1"],[/^(\d+) km\/j$/, "$1 km/h"]];
 var EN_CUACA = {"Cerah": "Clear", "Mendung": "Cloudy", "Hujan": "Rain", "Badai": "Storm"};
 function terjemah(s){
@@ -5798,6 +5909,7 @@ window.koraPapanHasil = function(peta, waktu){ tampilPapanHasil(peta, waktu); };
 window.koraWaktu = function(j, c){ WJ.jam = j; if(c){ WJ.cuaca = c; WJ.w = CUACA_J[c]; WJ.ganti = 999; } };
 window.koraPenduduk = function(){ return PDD.orang.map(function(o){ return {nama:o.nama, peran:o.peran, d:J.kaki ? Math.hypot(o.x - J.kaki.x, o.z - J.kaki.z) : -1}; }); };
 window.koraBicara = function(peran){ var o = PDD.orang.filter(function(x){ return x.peran === peran; })[0]; if(!o) return false; bukaBicara(o); return true; };
+window.koraPijak = function(){ var K = J && J.kaki; if(!K) return null; return {x:K.x, z:K.z, kasar:tanah(K.x,K.z), y:K.y, pijak:tinggiPijak(K.x, K.z, K.y), pijakAtas:tinggiPijak(K.x, K.z, K.y + 1.2), tanah:tanahJalan(K.x, K.z), vy:K.vy, udara:K.diUdara, lt:K.lompatT}; };
 window.koraAngkat = function(h){ if(J && J.kaki){ J.kaki.y += h; J.kaki.vy = -0.01; } };
 window.koraOrbit = function(){ return J ? {orbY:+J.orbY.toFixed(3), orbP:+J.orbP.toFixed(3), zoom:+J.zoom.toFixed(3), yaw:+yawKam().toFixed(3)} : null; };
 window.koraJelajah = function(){ return J ? {ruang:J.ruang ? (J.ruang.b ? J.ruang.b.nama : 'rumah') : null, misi:J.misi ? {id:J.misi.def.id, tahap:J.misi.tahap, n:J.misi.tujuan.length, kumpul:J.misi.kumpul, teks:$('misiJ').hidden ? '' : $('misiJTeks').textContent} : null, kaki:J.kaki ? {x:J.kaki.x, y:J.kaki.y, z:J.kaki.z, v:J.kaki.v} : null, aksi:$('aksiJ').hidden ? '' : $('aksiJ').textContent, x:J.x, z:J.z, h:J.h, lokasi:J.lokasi, online:!!ruangJ, peer:Object.keys(peerJ).length, bot:DJ.bot.length, kunjung:Object.keys(J.kunjung), tanah:tanah(J.x, J.z), v:S.v, draw:renderer.info.render.calls, segitiga:renderer.info.render.triangles} : null; };

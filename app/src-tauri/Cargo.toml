@@ -1,6 +1,6 @@
 [package]
 name = "kora-kora"
-version = "1.1.0"
+version = "1.2.0"
 description = "Kora-Kora: Dayung Nusantara, game dayung perahu kora-kora 3D di perairan Maluku Utara"
 authors = ["alail25"]
 edition = "2021"
@@ -22,3 +22,14 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+
+# APK Android dibangun dengan --debug (agar bisa dipasang tanpa kunci tanda tangan).
+# Tanpa simbol debug dan dioptimalkan, ukurannya turun dari ~200 MB ke puluhan MB dan jalannya lebih cepat.
+[profile.dev]
+opt-level = 2
+debug = false
+strip = true
+incremental = false
+
+[profile.dev.package."*"]
+opt-level = 2
