@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kora-Kora",
+  "version": "1.0.0",
+  "identifier": "id.korakora.dayung",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "title": "Kora-Kora: Dayung Nusantara",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 640,
+        "minHeight": 360,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#04212c"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Game",
+    "shortDescription": "Game dayung kora-kora 3D di Maluku Utara",
+    "longDescription": "Balapan dan jelajah perahu kora-kora di perairan Ternate, Tidore, Halmahera sampai Morotai. Mesin dunianya ditulis di Rust.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

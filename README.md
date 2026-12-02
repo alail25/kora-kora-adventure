@@ -10,3 +10,19 @@ Game dayung kora-kora 3D di web, berlatar perairan Maluku Utara.
 Variabel lingkungan yang dibutuhkan di Vercel: `DATABASE_URL` (koneksi pooled dari Neon).
 
 Setiap push ke cabang `main` otomatis diterbitkan oleh Vercel.
+
+## Aplikasi (Tauri + Rust)
+
+- `rust/medan`: mesin dunia ditulis di Rust. Isinya tinggi tanah, warna, potongan medan, dan peta pulau-pulau Maluku Utara. Mesin ini dibangun ke WebAssembly dan disisipkan ke `index.html`, dan hasilnya sama dengan versi JavaScript yang dipakai sebagai cadangan.
+- `app/`: aplikasi Tauri 2 yang membuka game di jendela sendiri. Kode Rust-nya (`app/src-tauri`) juga memakai crate `medan` secara native.
+- `.github/workflows/aplikasi.yml`: membangun aplikasi Windows, Mac, Linux, dan Android lalu menaruhnya di Releases. Alur ini berjalan saat sebuah tag versi dikirim, misalnya `v1.0.0`.
+
+Membangun sendiri:
+
+```
+cd app
+npm ci
+node siapkan.mjs
+npx tauri build                      # Windows / Mac / Linux
+npx tauri android init && npx tauri android build --apk --debug   # Android
+```

@@ -1,0 +1,12 @@
+{
+  "name": "kora-kora-app",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "siapkan": "node siapkan.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

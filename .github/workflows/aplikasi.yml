@@ -1,0 +1,130 @@
+# Membangun aplikasi Kora-Kora (Tauri + Rust) untuk Windows, Mac, Linux, dan Android,
+# lalu menaruh semua berkasnya di halaman Releases repo ini.
+# Jalan otomatis saat tag versi (misalnya v1.0.0) dikirim, atau manual dari tab Actions.
+name: Bangun aplikasi
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mesin-rust:
+    name: Uji mesin dunia Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Uji
+        working-directory: rust/medan
+        run: cargo test --release
+      - name: Bangun WebAssembly
+        working-directory: rust/medan
+        run: cargo build --release --target wasm32-unknown-unknown
+
+  desktop:
+    name: Aplikasi ${{ matrix.nama }}
+    needs: mesin-rust
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nama: Windows
+            os: windows-latest
+            args: ''
+            targets: ''
+          - nama: Mac
+            os: macos-latest
+            args: '--target universal-apple-darwin'
+            targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
+          - nama: Linux
+            os: ubuntu-22.04
+            args: ''
+            targets: ''
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pustaka Linux
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+      - name: Siapkan halaman game
+        working-directory: app
+        run: |
+          npm ci
+          node siapkan.mjs
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: 'Kora-Kora ${{ github.ref_type == ''tag'' && github.ref_name || ''v__VERSION__'' }}'
+          releaseBody: |
+            Aplikasi Kora-Kora: Dayung Nusantara, dibangun dengan Tauri dan Rust.
+
+            - Android: unduh `Kora-Kora-android.apk`, buka di HP, izinkan pemasangan dari sumber ini.
+            - Windows: unduh berkas `.exe` (setup) lalu jalankan.
+            - Mac: unduh berkas `.dmg`. Karena belum ditandatangani Apple, buka dengan klik kanan lalu Open.
+            - Linux: `.AppImage` (beri izin jalankan) atau `.deb`.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
+
+  android:
+    name: Aplikasi Android
+    needs: desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Pasang NDK
+        run: |
+          sdkmanager --install "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bangun APK
+        working-directory: app
+        run: |
+          npm ci
+          node siapkan.mjs
+          npx tauri android init --ci
+          npx tauri android build --apk --debug --target aarch64 --target armv7
+          mkdir -p ../keluaran
+          cp "$(find src-tauri/gen/android -name '*.apk' | head -n 1)" ../keluaran/Kora-Kora-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kora-Kora-android
+          path: keluaran/Kora-Kora-android.apk
+      - name: Taruh di Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          files: keluaran/Kora-Kora-android.apk

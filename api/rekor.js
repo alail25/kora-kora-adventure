@@ -3,8 +3,11 @@ import { neon } from '@neondatabase/serverless';
 const sql = neon(process.env.DATABASE_URL);
 const PETA = ['laut', 'sungai', 'terjun', 'puncak', 'tolire', 'sulamadaha', 'tidore', 'jailolo'];
 const TINGKAT = ['santai', 'seru', 'jagoan'];
+/* aplikasi Kora-Kora (Tauri) memanggil server ini dari luar domain website */
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
+export function OPTIONS() { return new Response(null, { status: 204, headers: CORS }); }
 const balas = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+  status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...CORS }
 });
 
 async function papan(peta, pemain) {
