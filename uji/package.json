@@ -1,0 +1,7 @@
+{
+  "name": "kora-kora-uji",
+  "private": true,
+  "description": "Tes otomatis game Kora-Kora: dijalankan di GitHub sebelum aplikasi dibuat",
+  "scripts": { "uji": "node jalankan.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

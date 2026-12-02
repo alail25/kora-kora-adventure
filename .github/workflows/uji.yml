@@ -1,0 +1,45 @@
+# Tes otomatis game Kora-Kora. Berjalan di setiap push dan sebelum aplikasi dibuat.
+# Tes membuka game di Chromium, menekan semua tombol, mencoba semua mode, peta, dan tingkat grafik,
+# dan memeriksa bahwa mesin dunia Rust memberi hasil yang sama dengan versi JavaScript.
+name: Uji game
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  uji:
+    name: Tes otomatis
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Bangun mesin dunia Rust
+        working-directory: rust/medan
+        run: |
+          cargo test --release
+          cargo build --release --target wasm32-unknown-unknown
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Pasang Playwright
+        working-directory: uji
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Jalankan semua tes
+        working-directory: uji
+        run: node jalankan.js
+      - name: Simpan tangkapan layar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-uji
+          path: uji/hasil
+          if-no-files-found: ignore

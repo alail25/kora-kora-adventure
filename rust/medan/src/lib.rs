@@ -232,6 +232,9 @@ const BATU: [f64; 3] = [0.34, 0.31, 0.28];
 const ABU: [f64; 3] = [0.45, 0.42, 0.38];
 const LAVA: [f64; 3] = [0.09, 0.085, 0.08];
 const DASAR: [f64; 3] = [0.62, 0.6, 0.5];
+const HUTAN3: [f64; 3] = [0.1, 0.24, 0.12];
+const KERING: [f64; 3] = [0.45, 0.42, 0.22];
+const BATU2: [f64; 3] = [0.42, 0.37, 0.31];
 
 fn campur(a: [f64; 3], b: [f64; 3], t: f64) -> [f64; 3] {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
@@ -332,7 +335,8 @@ impl Dunia {
         }
         let mut hitam = false;
         for p in self.pulau.iter().take(7) {
-            if !p.puncak.is_empty() {
+            // pasir hitam hanya di pulau gunung api; Maitara dan Mare berpasir putih
+            if !p.puncak.is_empty() && p.puncak[0].h > 600.0 {
                 let dd = (x - p.c[0]).abs() + (z - p.c[1]).abs();
                 if dd < 9000.0 {
                     hitam = true;
@@ -344,11 +348,20 @@ impl Dunia {
             hitam = true;
         }
         if h < 3.2 + v2 * 1.5 && ny > 0.8 {
-            return campur(if hitam { PASIRHITAM } else { PASIR }, KEBUN, ((h - 2.4) / 2.5).max(0.0) * 0.6);
+            let o = campur(if hitam { PASIRHITAM } else { PASIR }, KEBUN, ((h - 2.4) / 2.5).max(0.0) * 0.6);
+            // pasir basah lebih gelap di dekat air
+            let basah = 1.0 - hal((h - 0.6) / 1.0);
+            return [o[0] * (1.0 - 0.28 * basah), o[1] * (1.0 - 0.28 * basah), o[2] * (1.0 - 0.24 * basah)];
         }
         let mut t = campur(HUTAN, HUTAN2, v);
+        // rimbun hutan tua: petak hijau tua kebiruan
+        t = campur(t, HUTAN3, hal((fbm(x * 0.0005 + 3.1, z * 0.0005, 2) - 0.52) / 0.12) * 0.65);
         if h < 120.0 {
             t = campur(KEBUN, t, hal(h / 120.0) * 0.7 + v2 * 0.3);
+        }
+        // padang rumput kering di dataran rendah
+        if h < 400.0 {
+            t = campur(t, KERING, hal((v2 - 0.72) / 0.12) * (1.0 - hal(h / 400.0)) * 0.55);
         }
         if h > 900.0 {
             t = campur(t, SEMAK, hal((h - 900.0) / 400.0));
@@ -357,7 +370,9 @@ impl Dunia {
             t = campur(t, ABU, hal((h - 1280.0) / 250.0));
         }
         let curam = hal((0.82 - ny) / 0.2);
-        let o = campur(t, if h > 1200.0 { ABU } else { BATU }, curam);
+        // tebing berlapis: batuan bergaris mengikuti ketinggian
+        let lapis = campur(BATU, BATU2, 0.5 + 0.5 * (h * 0.21 + v2 * 4.0).sin());
+        let o = campur(t, if h > 1200.0 { ABU } else { lapis }, curam);
         let k = 0.9 + v2 * 0.2;
         [o[0] * k, o[1] * k, o[2] * k]
     }
@@ -480,7 +495,23 @@ impl Dunia {
         p
     }
 
-    /// Gambar peta RGBA dari tinggi tanah, dengan bayangan bukit.
+    /// Peta kedalaman laut (RGBA, kedalaman di kanal merah): 0 di darat, 255 pada 25 meter atau lebih.
+    /// Dipakai air untuk warna jernih di perairan dangkal dan buih di garis pantai.
+    pub fn buat_kedalaman(&self, x0: f64, z0: f64, w: usize, h: usize, s: f64) -> Vec<u8> {
+        let mut px = vec![0u8; w * h * 4];
+        for j in 0..h {
+            for i in 0..w {
+                let v = self.tanah(x0 + i as f64 * s, z0 + j as f64 * s) as f32 as f64;
+                let d = (-v).max(0.0).min(25.0) / 25.0 * 255.0;
+                let o = (j * w + i) * 4;
+                px[o] = d.round_ties_even() as u8;
+                px[o + 3] = 255;
+            }
+        }
+        px
+    }
+
+    /// Gambar peta RGBA dengan warna yang sama seperti di game, laut dangkal-dalam, dan bayangan bukit.
     pub fn buat_peta(&self, x0: f64, z0: f64, w: usize, h: usize, s: f64) -> Vec<u8> {
         let mut hgt = vec![0f32; w * h];
         for j in 0..h {
@@ -504,36 +535,24 @@ impl Dunia {
                 let o = k * 4;
                 let (r, g, b);
                 if v < 0.0 {
-                    let dd = (-v / 60.0).min(1.0);
-                    r = 30.0 - dd * 18.0;
-                    g = 120.0 - dd * 48.0;
-                    b = 140.0 - dd * 36.0;
-                } else {
-                    let hx = (if i2 < w - 1 { hgt[k + 1] as f64 } else { v }) - (if i2 > 0 { hgt[k - 1] as f64 } else { v });
-                    let hz = (if j2 < h - 1 { hgt[k + w] as f64 } else { v }) - (if j2 > 0 { hgt[k - w] as f64 } else { v });
-                    let cahaya = (1.0 - (hx + hz) / (s * 2.2)).min(1.25).max(0.55);
-                    let (mut rr, mut gg, mut bb);
-                    if v < 6.0 {
-                        rr = 214.0;
-                        gg = 196.0;
-                        bb = 150.0;
-                    } else if v < 900.0 {
-                        let t = v / 900.0;
-                        rr = 62.0 + t * 40.0;
-                        gg = 128.0 - t * 30.0;
-                        bb = 64.0 - t * 10.0;
-                    } else {
-                        let t2 = ((v - 900.0) / 800.0).min(1.0);
-                        rr = 102.0 + t2 * 50.0;
-                        gg = 98.0 + t2 * 40.0;
-                        bb = 54.0 + t2 * 70.0;
-                    }
-                    rr *= cahaya;
-                    gg *= cahaya;
-                    bb *= cahaya;
+                    let dd = (-v / 30.0).min(1.0);
+                    let buih = 1.0 - hal(-v / 1.2);
+                    let (mut rr, mut gg, mut bb) = (31.0 + (14.0 - 31.0) * dd, 158.0 + (74.0 - 158.0) * dd, 148.0 + (96.0 - 148.0) * dd);
+                    rr += (215.0 - rr) * buih * 0.55;
+                    gg += (236.0 - gg) * buih * 0.55;
+                    bb += (230.0 - bb) * buih * 0.55;
                     r = rr;
                     g = gg;
                     b = bb;
+                } else {
+                    let hx = (if i2 < w - 1 { hgt[k + 1] as f64 } else { v }) - (if i2 > 0 { hgt[k - 1] as f64 } else { v });
+                    let hz = (if j2 < h - 1 { hgt[k + w] as f64 } else { v }) - (if j2 > 0 { hgt[k - w] as f64 } else { v });
+                    let l = (hx * hx + 4.0 * s * s + hz * hz).sqrt();
+                    let cahaya = (1.0 - (hx + hz) / (s * 2.2)).min(1.3).max(0.6);
+                    let c = self.warna(x0 + i2 as f64 * s, z0 + j2 as f64 * s, v, 2.0 * s / l);
+                    r = c[0] * 255.0 * 1.35 * cahaya;
+                    g = c[1] * 255.0 * 1.35 * cahaya;
+                    b = c[2] * 255.0 * 1.35 * cahaya;
                 }
                 px[o] = jepit(r);
                 px[o + 1] = jepit(g);
@@ -644,6 +663,17 @@ pub extern "C" fn petak_mx() -> f32 {
 #[allow(static_mut_refs)]
 pub extern "C" fn buat_peta(x0: f64, z0: f64, w: u32, h: u32, s: f64) -> *const u8 {
     let px = dunia().buat_peta(x0, z0, w as usize, h as usize, s);
+    unsafe {
+        PETA = px;
+        PETA.as_ptr()
+    }
+}
+
+/// Buat peta kedalaman laut RGBA; alamat hasil dikembalikan, panjangnya w*h*4.
+#[no_mangle]
+#[allow(static_mut_refs)]
+pub extern "C" fn buat_kedalaman(x0: f64, z0: f64, w: u32, h: u32, s: f64) -> *const u8 {
+    let px = dunia().buat_kedalaman(x0, z0, w as usize, h as usize, s);
     unsafe {
         PETA = px;
         PETA.as_ptr()

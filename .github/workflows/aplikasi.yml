@@ -18,7 +18,7 @@ jobs:
     name: Uji mesin dunia Rust
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -29,9 +29,13 @@ jobs:
         working-directory: rust/medan
         run: cargo build --release --target wasm32-unknown-unknown
 
+  uji-game:
+    name: Uji game
+    uses: ./.github/workflows/uji.yml
+
   desktop:
     name: Aplikasi ${{ matrix.nama }}
-    needs: mesin-rust
+    needs: [mesin-rust, uji-game]
     strategy:
       fail-fast: false
       matrix:
@@ -50,15 +54,15 @@ jobs:
             targets: ''
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Pustaka Linux
         if: matrix.os == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.targets }}
@@ -93,25 +97,26 @@ jobs:
     needs: desktop
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - name: Pasang NDK
+      - name: Pasang NDK (memakai Android SDK bawaan GitHub)
         run: |
-          sdkmanager --install "ndk;27.0.12077973"
-          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: app/src-tauri -> target
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Bangun APK
         working-directory: app
         run: |
@@ -121,6 +126,9 @@ jobs:
           npx tauri android build --apk --debug --target aarch64 --target armv7
           mkdir -p ../keluaran
           cp "$(find src-tauri/gen/android -name '*.apk' | head -n 1)" ../keluaran/Kora-Kora-android.apk
+      - name: Baca versi
+        id: versi
+        run: echo "tag=v$(node -p "require('./app/src-tauri/tauri.conf.json').version")" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with:
           name: Kora-Kora-android
@@ -128,5 +136,5 @@ jobs:
       - name: Taruh di Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
+          tag_name: ${{ steps.versi.outputs.tag }}
           files: keluaran/Kora-Kora-android.apk
