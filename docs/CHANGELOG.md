@@ -39,6 +39,11 @@ Tahap 1.5.0 pada roadmap: kontrol perahu, kombo dayung, kustomisasi perahu, temp
 **Simpanan**
 - Versi simpanan 3: menambah `up` (upgrade perahu) dan muatan lada dan kayu manis ke data lama. Daftar `dibeli` dan `dimainkan` yang rusak diperbaiki saat dimuat.
 
+**Dari tinjauan gameplay terbaru**
+- HUD menyesuaikan keadaan: kotak kecepatan km/j hanya tampil di perahu, disembunyikan saat berjalan kaki.
+- Status di pojok atas tidak lagi bertuliskan "Offline · bot" yang membingungkan; sekarang "Main sendiri" atau "N pelaut online", diikuti jam dunia dan cuaca.
+- Layar hasil menampilkan kriteria tiap bintang: menang (atau misi berhasil), irama ≥ 70%, dan tanpa tabrakan, dengan nilai pemain dan tanda ✓/✗.
+
 **Dokumentasi**
 - `docs/ART_DIRECTION.md`, `UI_DESIGN.md`, `ASSET_INVENTORY.md`, `GRAPHICS_OPTIMIZATION.md`.
 
