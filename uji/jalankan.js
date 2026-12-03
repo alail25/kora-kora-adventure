@@ -2,7 +2,7 @@
    mencatat error halaman (baris "error [...]" tidak kosong), atau melaporkan TOTAL ERROR > 0. */
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path');
 fs.mkdirSync(path.join(__dirname, 'hasil'), { recursive: true });
-const daftar = process.argv.slice(2).length ? process.argv.slice(2) : ['banding_rust', 'asap', 'grafik4', 'menupeta', 'kamera', 'kaki', 'dunia2', 'rekor', 'peta2', 'pantai', 'lompat', 'rumah', 'air', 'orang', 'rpg', 'rpgmisi', 'hprpg'];
+const daftar = process.argv.slice(2).length ? process.argv.slice(2) : ['banding_rust', 'asap', 'grafik4', 'menupeta', 'kamera', 'kaki', 'dunia2', 'rekor', 'peta2', 'pantai', 'lompat', 'rumah', 'air', 'orang', 'rpg', 'rpgmisi', 'hprpg', 'temuan'];
 let gagal = [];
 for (const t of daftar) {
   const mulai = Date.now();

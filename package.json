@@ -2,5 +2,14 @@
   "name": "kora-kora",
   "private": true,
   "type": "module",
-  "dependencies": { "@neondatabase/serverless": "^1.0.0" }
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "devDependencies": {
+    "three": "0.128.0"
+  },
+  "scripts": {
+    "bangun": "python3 alat/bangun.py",
+    "uji": "node uji/jalankan.js"
+  }
 }
